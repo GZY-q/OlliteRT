@@ -5,7 +5,7 @@
 
   [**Quick Start**](#quick-start) | [**Screenshots**](#screenshots) | 
   [**Features**](#features) | [**Models**](#available-models) | [**Integrations**](#integrations) | [**API**](#api-endpoints) | [**FAQ**](#faq--troubleshooting) | 
-  [**Report a bug**](https://github.com/NightMean/ollitert/issues/new?template=01_bug_report.yml) 
+  [**中文简介**](#中文简介) | [**Report a bug**](https://github.com/NightMean/ollitert/issues/new?template=01_bug_report.yml)
 
   <p><strong>Turn your Android phone into an OpenAI-compatible API LLM server — fully local, private, and open source</strong></p>
 
@@ -31,9 +31,22 @@
 
 **No cloud. No API keys. No subscriptions. Just your phone.**
 
+## 中文简介
+
+**把 OlliteRT 理解为安卓版的 [Ollama](https://ollama.com)**：选择模型、点击启动，手机即变成一台 LLM 服务器。它基于 Google 的 [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) 在手机 GPU/CPU 上本地运行模型，并以 [OpenAI 兼容 HTTP API](https://platform.openai.com/docs/api-reference) 的形式在局域网内提供服务 —— 不经过云端，不需要 API Key，不依赖订阅。
+
+本次更新新增的能力：
+
+- **端侧文生图（PoC）** —— 通过 `POST /v1/images/generations` 调用 Bonsai Image 4B，在手机本地生成图片（模型图需手动推送到应用目录，详见 [API 文档](docs/api/API.md)）
+- **内置国内模型源** —— 新增 ModelScope 国内加速源与 Uncensored 社区源，安装后自动启用；国内源优先，下载走阿里云 CDN
+- **LiteRT-LM 0.19.1** —— 升级运行时，支持 MNN-Pocket-0.3B 等新模型；推测解码改为按引擎配置
+- **简体中文界面** —— 新增 `values-zh-rCN` 完整翻译，跟随系统语言切换
+
 ## Features
-- **Multi-model Support** — Browse and download models from Hugging Face or ModelScope, import local `.litertlm` files, or add custom model sources via JSON file or URL
+- **Multi-model Support** — Browse and download models from Hugging Face or ModelScope, import local `.litertlm` files, or add custom model sources via JSON file or URL. Three built-in sources (ModelScope CN, Official, Uncensored community) are bundled; the CN source is prioritized so downloads use the domestic CDN
 - **Multimodal & Reasoning** — Vision, audio, thinking, streaming support, and tool calling (experimental) for capable models
+- **On-device Image Generation (PoC)** — `POST /v1/images/generations` runs the Bonsai Image 4B pipeline locally via LiteRT CompiledModel (graphs pushed manually to the app's files dir; see [API docs](docs/api/API.md))
+- **Simplified Chinese UI** — Full `values-zh-rCN` translations that follow the system locale
 - **Benchmark Built-in** — Test and compare models on your device to find the best fit for your hardware
 - **Activity Logs** — Detailed request/response logs with search, filtering, and JSON highlighting
 - **Always On, Low Power** — Configurable auto-start on boot, sips ~5-10W vs 300W+ for a GPU server — perfect for that old phone in your drawer*
@@ -76,6 +89,7 @@
 | **Gemma 3n E2B** | 3.4 GB | 8 GB | 4K | Text · Vision · Audio |
 | **Gemma 3n E4B** | 4.6 GB | 12 GB | 4K | Text · Vision · Audio |
 | **Gemma 3 1B** | 0.5 GB | 6 GB | 1K | Text |
+| **MNN-Pocket-0.3B** | 305 MB | 4 GB | 4K | Text · Tools (text-mode) |
 | **Qwen 2.5 1.5B** | 1.5 GB | 6 GB | 4K | Text |
 | **DeepSeek-R1 1.5B** | 1.7 GB | 6 GB | 4K | Text |
 
