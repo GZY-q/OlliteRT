@@ -33,5 +33,5 @@ class FakeAllowlistLoader : AllowlistLoader {
 
   override fun readFromDiskCache(filename: String): ModelAllowlist? = diskCache[filename]
 
-  override fun readFromAssets(): ModelAllowlist? = bundledAllowlist
+  override fun readFromAssets(assetName: String?): ModelAllowlist? = bundledAllowlist
 }

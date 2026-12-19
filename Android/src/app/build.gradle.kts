@@ -223,6 +223,7 @@ dependencies {
   implementation(libs.ktor.server.cors)
   implementation(libs.ktor.server.status.pages)
   implementation(libs.litertlm)
+  implementation(libs.litert)
   implementation(libs.markdown.renderer.m3)
   implementation(libs.androidx.splashscreen)
   implementation(libs.protobuf.javalite)
@@ -240,6 +241,7 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.mockk)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.org.json)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.test.runner)
   androidTestImplementation(libs.kotlinx.coroutines.test)
@@ -255,9 +257,22 @@ dependencies {
 // this task copies it into the assets directory before the APK is assembled.
 val syncAllowlist by tasks.registering(Copy::class) {
   from(rootProject.file("../../model_allowlists/v1/model_allowlist.json"))
+  // Bundled ModelScope CN source — filename must match repoCacheFilename("modelscope_cn").
+  from(rootProject.file("../../model_allowlists/v1/model_allowlist_modelscope_cn.json"))
+  // Bundled Uncensored community source — filename must match repoCacheFilename("uncensored").
+  from(rootProject.file("../../model_allowlists/v1/model_allowlist_uncensored.json"))
   into(layout.projectDirectory.dir("src/main/assets"))
 }
 tasks.named("preBuild") { dependsOn(syncAllowlist) }
+
+// Sync the image-generation pipeline metadata + Qwen3 tokenizer tables into assets.
+// The .tflite graphs (1.8-2.3 GB each) are NOT bundled in the APK: they are pushed to
+// the app's external files dir (image_models/bonsai/) and loaded one at a time.
+val syncImageGenAssets by tasks.registering(Copy::class) {
+  from(rootProject.file("../../image_models/bonsai"))
+  into(layout.projectDirectory.dir("src/main/assets/imagegen/bonsai"))
+}
+tasks.named("preBuild") { dependsOn(syncImageGenAssets) }
 
 protobuf {
   protoc { artifact = "com.google.protobuf:protoc:4.34.1" }

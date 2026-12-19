@@ -26,6 +26,18 @@ const val MODEL_ALLOWLIST_FILENAME = "model_allowlist.json"
 const val MODEL_ALLOWLIST_TEST_FILENAME = "${MODEL_ALLOWLIST_CACHE_PREFIX}test.json"
 const val MODEL_ALLOWLIST_OFFICIAL_FILENAME = "${MODEL_ALLOWLIST_CACHE_PREFIX}official.json"
 const val OFFICIAL_REPO_ID = "official"
+
+// Bundled ModelScope CN source. Id doubles as the asset/cache filename suffix, so
+// the asset must ship as "model_allowlist_modelscope_cn.json".
+const val MODELSCOPE_REPO_ID = "modelscope_cn"
+const val MODELSCOPE_ASSET_FILENAME = "${MODEL_ALLOWLIST_CACHE_PREFIX}$MODELSCOPE_REPO_ID.json"
+
+// Bundled community "uncensored" source. Asset-only like the ModelScope source: it has no
+// remote URL, so [RepositoryManager.refreshAll] skips it and its content only changes when a
+// new APK ships a higher contentVersion. The id doubles as the asset/cache filename suffix,
+// so the asset must ship as "model_allowlist_uncensored.json".
+const val UNCENSORED_REPO_ID = "uncensored"
+const val UNCENSORED_ASSET_FILENAME = "${MODEL_ALLOWLIST_CACHE_PREFIX}$UNCENSORED_REPO_ID.json"
 const val MAX_REPO_NAME_LENGTH = 100
 const val MAX_REPO_DESCRIPTION_LENGTH = 500
 const val MAX_REPO_ICON_URL_LENGTH = 2048

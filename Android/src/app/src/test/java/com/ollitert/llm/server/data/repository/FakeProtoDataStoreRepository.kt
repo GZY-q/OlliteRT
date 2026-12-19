@@ -38,6 +38,10 @@ class FakeProtoDataStoreRepository : ProtoDataStoreRepository {
     if (repos.none { it.id == repo.id }) repos.add(repo)
   }
 
+  override suspend fun seedRepositoryFirstIfAbsent(repo: Repository) {
+    if (repos.none { it.id == repo.id }) repos.add(0, repo)
+  }
+
   override suspend fun updateRepository(repo: Repository) {
     val index = repos.indexOfFirst { it.id == repo.id }
     if (index >= 0) repos[index] = repo
@@ -51,9 +55,9 @@ class FakeProtoDataStoreRepository : ProtoDataStoreRepository {
   override suspend fun removeRepository(id: String) { repos.removeAll { it.id == id } }
 
   override suspend fun resetRepositories() {
-    val builtIn = repos.find { it.isBuiltIn }
+    val builtIns = repos.filter { it.isBuiltIn }
     repos.clear()
-    if (builtIn != null) repos.add(builtIn.copy(enabled = true, lastError = ""))
+    repos.addAll(builtIns.map { it.copy(enabled = true, lastError = "") })
   }
 
   // Unused in RepositoryManager tests — stub implementations.

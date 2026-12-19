@@ -22,7 +22,6 @@ import android.os.Environment
 import android.os.StatFs
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Capabilities
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -30,8 +29,12 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
+import com.google.ai.edge.litertlm.LlmCapability
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.ModelInfo
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.ToolProvider
 import com.ollitert.llm.server.R
 import com.ollitert.llm.server.common.cleanUpLiteRtErrorMessage
@@ -269,6 +272,9 @@ object LiteRtEngineFactory {
     val canFallbackToCpu = backendResolution.canFallbackToCpu
     val modelPath = model.getPath(context = context)
 
+    // Resolved by the capability probe below; engineConfigFor reads it at call time.
+    var enableSpeculativeDecoding = false
+
     fun engineConfigFor(backend: Backend, vision: Backend) = EngineConfig(
       modelPath = modelPath,
       backend = backend,
@@ -285,12 +291,20 @@ object LiteRtEngineFactory {
         if (modelPath.startsWith("/data/local/tmp"))
           context.getExternalFilesDir(null)?.absolutePath
         else null,
+      // LiteRT-LM 0.19 moved speculative decoding off the process-global experimental
+      // flag and onto the engine config, so the decision travels with this engine.
+      speculativeDecodingConfig = SpeculativeDecodingConfig(
+        if (enableSpeculativeDecoding) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF,
+      ),
     )
 
     var supportsSpeculativeDecoding = false
     try {
-      Capabilities(modelPath).use {
-        supportsSpeculativeDecoding = it.hasSpeculativeDecodingSupport()
+      // LiteRT-LM 0.19 replaced the standalone Capabilities probe with ModelInfo;
+      // the LLM flavour exposes the same capability queries.
+      ModelInfo.from(modelPath).use { info ->
+        supportsSpeculativeDecoding =
+          (info as? LlmCapability)?.hasSpeculativeDecodingSupport() ?: false
       }
     } catch (e: Exception) {
       Log.w(TAG, "Capabilities probe failed for '${model.name}': ${e.message}")
@@ -299,14 +313,13 @@ object LiteRtEngineFactory {
     val specDecUserEnabled = configOverrides?.configSpeculativeDecodingEnabled()
       ?: model.configValues.configSpeculativeDecodingEnabled()
       ?: false
-    val enableSpeculativeDecoding = supportsSpeculativeDecoding &&
+    enableSpeculativeDecoding = supportsSpeculativeDecoding &&
       ModelCapability.SPECULATIVE_DECODING in model.capabilities &&
       specDecUserEnabled
 
     try {
       model.instance = initEngineWithConversation(
         engineConfig = engineConfigFor(preferredBackend, visionBackend),
-        enableSpeculativeDecoding = enableSpeculativeDecoding,
         enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
         topK = topK,
         topP = topP,
@@ -339,11 +352,13 @@ object LiteRtEngineFactory {
           category = EventCategory.MODEL,
         )
         try {
+          // The CPU fallback path keeps speculative decoding off, matching the
+          // previous behaviour of the removed flag argument.
+          enableSpeculativeDecoding = false
           model.instance = initEngineWithConversation(
             // CPU fallback also forces the vision backend to CPU — a GPU that just failed
             // for the main backend is unlikely to succeed for vision either.
             engineConfig = engineConfigFor(Backend.CPU(), Backend.CPU()),
-            enableSpeculativeDecoding = false,
             enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
             topK = topK,
             topP = topP,
@@ -399,7 +414,6 @@ object LiteRtEngineFactory {
   @OptIn(ExperimentalApi::class)
   private fun initEngineWithConversation(
     engineConfig: EngineConfig,
-    enableSpeculativeDecoding: Boolean,
     enableConversationConstrainedDecoding: Boolean,
     topK: Int,
     topP: Float,
@@ -412,13 +426,11 @@ object LiteRtEngineFactory {
     capture = ::captureExperimentalFlags,
     restore = ::restoreExperimentalFlags,
   ) {
-    ExperimentalFlags.enableSpeculativeDecoding = enableSpeculativeDecoding
     var engine: Engine? = null
     try {
       val initializedEngine = Engine(engineConfig)
       engine = initializedEngine
       initializedEngine.initialize()
-      ExperimentalFlags.enableSpeculativeDecoding = false
 
       ExperimentalFlags.enableConversationConstrainedDecoding =
         enableConversationConstrainedDecoding

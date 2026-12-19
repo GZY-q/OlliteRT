@@ -41,17 +41,23 @@ object RouteResolver {
    * Returns a descriptive error message for known OpenAI endpoints that this server
    * cannot support, or null if the URI is not a recognized unsupported endpoint.
    */
-  fun getUnsupportedEndpointMessage(uri: String): String? = when {
-    uri.startsWith("/v1/embeddings") -> "Embeddings are not supported — this server runs inference-only models"
-    uri.startsWith("/v1/audio/speech") -> "Audio speech synthesis is not supported by this server"
-    uri.startsWith("/v1/audio") && !uri.startsWith("/v1/audio/transcriptions") ->
-      "Audio endpoint not supported by this server"
-    uri.startsWith("/v1/images") -> "Image generation is not supported by this server"
-    uri.startsWith("/v1/fine_tuning") || uri.startsWith("/v1/fine-tuning") -> "Fine-tuning is not supported by this server"
-    uri.startsWith("/v1/files") -> "File management is not supported by this server"
-    uri.startsWith("/v1/batches") -> "Batch processing is not supported by this server"
-    uri.startsWith("/v1/assistants") || uri.startsWith("/v1/threads") -> "Assistants API is not supported by this server"
-    uri.startsWith("/v1/vector_stores") -> "Vector stores are not supported by this server"
-    else -> null
+  fun getUnsupportedEndpointMessage(uri: String): String? {
+    val path = uri.substringBefore("?")
+    return when {
+      path.startsWith("/v1/embeddings") -> "Embeddings are not supported — this server runs inference-only models"
+      path.startsWith("/v1/audio/speech") -> "Audio speech synthesis is not supported by this server"
+      path.startsWith("/v1/audio") && !path.startsWith("/v1/audio/transcriptions") ->
+        "Audio endpoint not supported by this server"
+      // POST /v1/images/generations is served by ImageRoutes; edits/variations are not.
+      path == "/v1/images/generations" -> null
+      path.startsWith("/v1/images") ->
+        "Only /v1/images/generations (text-to-image) is supported — image edits and variations are not"
+      path.startsWith("/v1/fine_tuning") || path.startsWith("/v1/fine-tuning") -> "Fine-tuning is not supported by this server"
+      path.startsWith("/v1/files") -> "File management is not supported by this server"
+      path.startsWith("/v1/batches") -> "Batch processing is not supported by this server"
+      path.startsWith("/v1/assistants") || path.startsWith("/v1/threads") -> "Assistants API is not supported by this server"
+      path.startsWith("/v1/vector_stores") -> "Vector stores are not supported by this server"
+      else -> null
+    }
   }
 }

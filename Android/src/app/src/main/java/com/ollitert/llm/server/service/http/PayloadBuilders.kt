@@ -144,6 +144,7 @@ object PayloadBuilders {
         JsonPrimitive("/v1/completions"),
         JsonPrimitive("/v1/responses"),
         JsonPrimitive("/v1/audio/transcriptions"),
+        JsonPrimitive("/v1/images/generations"),
         JsonPrimitive("/v1/models"),
         JsonPrimitive("/v1/models/{id}"),
         JsonPrimitive("/health"),

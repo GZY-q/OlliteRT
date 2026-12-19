@@ -124,9 +124,9 @@ class RepositoryViewModel @Inject constructor(
 
   private fun readAllowlistForRepo(repo: Repository): ModelAllowlist? {
     var allowlist = modelStorageRepository.readFromDiskCache(repo.cacheFilename)
-      ?: if (repo.isBuiltIn) modelStorageRepository.readFromAssets() else null
+      ?: if (repo.isBuiltIn) modelStorageRepository.readFromAssets(repo.cacheFilename) else null
     if (repo.isBuiltIn && allowlist != null) {
-      val bundled = modelStorageRepository.readFromAssets()
+      val bundled = modelStorageRepository.readFromAssets(repo.cacheFilename)
       if (bundled != null && bundled.contentVersion > allowlist.contentVersion) {
         allowlist = bundled
       }

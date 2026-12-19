@@ -39,6 +39,7 @@ import com.ollitert.llm.server.data.allowlist.DefaultModelCatalogRepository
 import com.ollitert.llm.server.data.allowlist.MODEL_ALLOWLIST_FILENAME
 import com.ollitert.llm.server.data.allowlist.ModelCatalogMerger
 import com.ollitert.llm.server.data.allowlist.ModelCatalogRepository
+import com.ollitert.llm.server.data.allowlist.readBundledSourceAssets
 import com.ollitert.llm.server.data.prefs.ServerPrefs
 import com.ollitert.llm.server.data.prefs.SettingsSerializer
 import com.ollitert.llm.server.proto.BenchmarkResults
@@ -132,6 +133,9 @@ internal object AppModule {
         try {
           context.assets.open(MODEL_ALLOWLIST_FILENAME).bufferedReader().use { it.readText() }
         } catch (_: Exception) { null }
+      },
+      bundledRepoAssets = {
+        context.assets.readBundledSourceAssets()
       },
     )
     return DefaultModelCatalogRepository(merger, protoDataStoreRepository)

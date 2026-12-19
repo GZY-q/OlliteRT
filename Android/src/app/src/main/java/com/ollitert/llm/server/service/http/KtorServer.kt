@@ -28,6 +28,7 @@ import com.ollitert.llm.server.data.prefs.RequestPrefsSnapshot
 import com.ollitert.llm.server.data.prefs.ServerPrefs
 import com.ollitert.llm.server.service.routes.audioRoutes
 import com.ollitert.llm.server.service.routes.chatRoutes
+import com.ollitert.llm.server.service.routes.imageRoutes
 import com.ollitert.llm.server.service.routes.managementRoutes
 import com.ollitert.llm.server.service.routes.modelRoutes
 import com.ollitert.llm.server.service.routes.serverControlRoutes
@@ -71,6 +72,7 @@ class KtorServer(
   private val controlBodyAdmission = RequestBodyAdmission(MAX_IN_FLIGHT_CONTROL_REQUESTS)
   private val clientIpAccessPolicy = AtomicReference(initialClientIpAccessPolicy)
   private val serverControlHandler = ServerControlHandler(serviceContext, modelLifecycle, inferenceLock)
+  internal val imageGenerationHandler = ImageGenerationHandler(serviceContext, modelLifecycle)
 
   internal fun nextLogId() = "log-${System.currentTimeMillis()}-${logIdCounter.incrementAndGet()}"
 
@@ -120,6 +122,7 @@ class KtorServer(
         modelRoutes(this@KtorServer)
         chatRoutes(this@KtorServer)
         audioRoutes(this@KtorServer)
+        imageRoutes(this@KtorServer)
         serverControlRoutes(this@KtorServer)
       }
     }

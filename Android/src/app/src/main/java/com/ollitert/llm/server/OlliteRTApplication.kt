@@ -29,6 +29,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.ollitert.llm.server.data.repository.ProtoDataStoreRepository
+import com.ollitert.llm.server.data.allowlist.readBundledSourceAssets
 import com.ollitert.llm.server.data.prefs.ServerPrefs
 import com.ollitert.llm.server.data.storage.cleanupStaleImportTmpFiles
 import com.ollitert.llm.server.data.db.RequestLogPersistence
@@ -181,6 +182,9 @@ class OlliteRTApplication : Application(), Configuration.Provider, SingletonImag
             assets.open(com.ollitert.llm.server.data.allowlist.MODEL_ALLOWLIST_FILENAME)
               .bufferedReader().use { it.readText() }
           } catch (_: Exception) { null }
+        },
+        bundledRepoAssets = {
+          assets.readBundledSourceAssets()
         },
       )
       val nameToPrefsKey = merger.load()

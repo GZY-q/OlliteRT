@@ -104,6 +104,7 @@ See the **[Model Guide](docs/MODELS.md)** for recommendations, capability detail
 | `POST` | `/v1/messages` | Anthropic Messages API (streaming + non-streaming) |
 | `POST` | `/v1/messages/count_tokens` | Anthropic input-token estimator |
 | `POST` | `/v1/audio/transcriptions` | Audio transcription |
+| `POST` | `/v1/images/generations` | On-device text-to-image (PoC, Bonsai Image 4B; graphs pushed manually) |
 | `GET`  | `/v1/models` | List available models |
 | `GET`  | `/v1/models/{id}` | Get detail for a specific model |
 | `GET`  | `/` or `/v1` | Server info (version, status, endpoints) |

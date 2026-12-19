@@ -70,19 +70,29 @@ class RepositoryManager @Inject constructor(
     if (repoEntries.isEmpty()) {
       val legacyVersion = ServerPrefs.getAllowlistContentVersion(context)
       try {
-        seedOfficialRepo(legacyContentVersion = legacyVersion)
+        seedBundledRepos(legacyContentVersion = legacyVersion)
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        Log.e(TAG, "Failed to seed Official repo", e)
+        Log.e(TAG, "Failed to seed built-in repos", e)
         return@withContext LoadResult(models = emptyList(), repositories = emptyList())
       }
-      repoEntries = protoDataStoreRepository.readRepositories()
-        .sortedByDescending { it.isBuiltIn }
-      if (repoEntries.isEmpty()) {
-        Log.e(TAG, "Seeding succeeded but repo list is still empty")
-        return@withContext LoadResult(models = emptyList(), repositories = emptyList())
+    } else {
+      // Installs created before a built-in source existed get it seeded on the next load.
+      try {
+        seedBundledRepos(legacyContentVersion = 0)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.w(TAG, "Failed to seed missing built-in repos", e)
       }
+    }
+
+    repoEntries = protoDataStoreRepository.readRepositories()
+      .sortedByDescending { it.isBuiltIn }
+    if (repoEntries.isEmpty()) {
+      Log.e(TAG, "Seeding succeeded but repo list is still empty")
+      return@withContext LoadResult(models = emptyList(), repositories = emptyList())
     }
 
     data class RepoModels(val models: List<AllowedModel>, val name: String, val id: String)
@@ -101,12 +111,12 @@ class RepositoryManager @Inject constructor(
 
       val cacheFilename = entry.cacheFilename
       var allowlist = allowlistLoader.readFromDiskCache(cacheFilename)
-        ?: if (entry.isBuiltIn) allowlistLoader.readFromAssets() else null
+        ?: if (entry.isBuiltIn) allowlistLoader.readFromAssets(cacheFilename) else null
 
       // App update may bundle a newer allowlist than the disk cache (e.g. remote JSON regression).
       // Always prefer the higher contentVersion to prevent stale remote data from shadowing updates.
       if (entry.isBuiltIn && allowlist != null) {
-        val bundled = allowlistLoader.readFromAssets()
+        val bundled = allowlistLoader.readFromAssets(cacheFilename)
         if (bundled != null && bundled.contentVersion > allowlist.contentVersion) {
           allowlist = bundled
         }
@@ -172,7 +182,28 @@ class RepositoryManager @Inject constructor(
     )
   }
 
-  private suspend fun seedOfficialRepo(legacyContentVersion: Int = 0) {
+  /**
+   * Seeds the built-in sources. The ModelScope CN source is inserted at the head of the list so
+   * it wins for any model ID it shares with the Official source, while the Official source keeps
+   * supplying models the bundled source does not list yet. The Uncensored source is appended
+   * last because it lists model IDs no other source carries, so precedence never comes into
+   * play for it.
+   *
+   * ModelScope CN and Uncensored are asset-only (no remote URL), so [refreshAll] skips them and
+   * their content only changes when a new APK ships a higher `contentVersion`.
+   */
+  private suspend fun seedBundledRepos(legacyContentVersion: Int = 0) {
+    protoDataStoreRepository.seedRepositoryFirstIfAbsent(
+      Repository(
+        id = MODELSCOPE_REPO_ID,
+        url = "",
+        enabled = true,
+        isBuiltIn = true,
+        contentVersion = 0,
+        lastRefreshMs = 0,
+        lastError = "",
+      )
+    )
     protoDataStoreRepository.seedRepositoryIfAbsent(
       Repository(
         id = OFFICIAL_REPO_ID,
@@ -180,6 +211,17 @@ class RepositoryManager @Inject constructor(
         enabled = true,
         isBuiltIn = true,
         contentVersion = legacyContentVersion,
+        lastRefreshMs = 0,
+        lastError = "",
+      )
+    )
+    protoDataStoreRepository.seedRepositoryIfAbsent(
+      Repository(
+        id = UNCENSORED_REPO_ID,
+        url = "",
+        enabled = true,
+        isBuiltIn = true,
+        contentVersion = 0,
         lastRefreshMs = 0,
         lastError = "",
       )
@@ -208,7 +250,7 @@ class RepositoryManager @Inject constructor(
         // to prevent a regressed remote JSON from overwriting a newer bundled version.
         var minVersion = repo.contentVersion
         if (repo.isBuiltIn) {
-          val bundled = allowlistLoader.readFromAssets()
+          val bundled = allowlistLoader.readFromAssets(repo.cacheFilename)
           if (bundled != null && bundled.contentVersion > minVersion) {
             minVersion = bundled.contentVersion
           }

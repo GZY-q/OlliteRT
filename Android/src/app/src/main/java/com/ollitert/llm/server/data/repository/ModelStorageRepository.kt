@@ -73,5 +73,5 @@ class DefaultModelStorageRepository @Inject constructor(
   override fun readTestAllowlist(): ModelAllowlist? = allowlistLoader.readTestAllowlist()
   override fun saveToDisk(content: String, filename: String) = allowlistLoader.saveToDisk(content, filename)
   override fun readFromDiskCache(filename: String): ModelAllowlist? = allowlistLoader.readFromDiskCache(filename)
-  override fun readFromAssets(): ModelAllowlist? = allowlistLoader.readFromAssets()
+  override fun readFromAssets(assetName: String?): ModelAllowlist? = allowlistLoader.readFromAssets(assetName)
 }

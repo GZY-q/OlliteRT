@@ -131,6 +131,8 @@ class ModelLifecycle(
 
   private var activeRequestAdmissions = 0
   private var isDestroyed = false
+  /** True while exclusive non-LLM work (image generation) holds the engine released. */
+  private val exclusiveWorkActive = AtomicBoolean(false)
   @Volatile private var idleCleanupFinished: CountDownLatch? = null
   private data class EmergencyUnloadState(
     val model: Model,
@@ -138,6 +140,16 @@ class ModelLifecycle(
     val cleanupFinished: CountDownLatch,
   )
   private var emergencyUnloadState: EmergencyUnloadState? = null
+
+  /** True while image generation (or another exclusive job) has released the LLM engine. */
+  val isExclusiveWorkActive: Boolean get() = exclusiveWorkActive.get()
+
+  /**
+   * Thrown by [runWithModelReleasedForExclusiveWork] when the LLM engine cannot be handed
+   * over right now: an inference request is in flight, an OOM recovery is running, or another
+   * exclusive job already owns the engine.
+   */
+  class ExclusiveWorkBusyException(message: String) : Exception(message)
 
   /** Keeps a selected model alive until the complete HTTP response has been written. */
   internal class RequestAdmission internal constructor(
@@ -230,6 +242,74 @@ class ModelLifecycle(
       activeRequestAdmissions++
     }
     return RequestAdmission(::releaseRequestAdmission)
+  }
+
+  /**
+   * Runs [block] on the calling thread with the LLM engine's native memory released, so
+   * exclusive work that needs the whole RAM budget (image generation) can run without
+   * competing with a loaded model.
+   *
+   * Rejects with [ExclusiveWorkBusyException] instead of waiting when an inference request
+   * is in flight, an OOM recovery is pending, the lifecycle is destroyed, or another
+   * exclusive job is already running.
+   *
+   * The loaded model (if any) is marked idle-unloaded, cleaned up before [block] starts and
+   * reloaded from its idle marker afterwards — including when [block] throws. If the reload
+   * fails the idle marker is restored so the next inference request retries it. While the
+   * lease is held the keep-alive timer cannot fire and [selectModel] rejects new inference
+   * requests with a retryable 503.
+   */
+  fun <T> runWithModelReleasedForExclusiveWork(block: () -> T): T {
+    var modelToReload: Model? = null
+    var lease: RequestAdmission? = null
+    synchronized(keepAliveLock) {
+      check(!isDestroyed) { "Model lifecycle is destroyed" }
+      if (emergencyUnloadState != null) {
+        throw ExclusiveWorkBusyException("The model is recovering from an out-of-memory event. Retry shortly.")
+      }
+      if (activeRequestAdmissions > 0 || ServerMetrics.isInferring.value) {
+        throw ExclusiveWorkBusyException("An inference request is in flight. Retry when the server is idle.")
+      }
+      if (!exclusiveWorkActive.compareAndSet(false, true)) {
+        throw ExclusiveWorkBusyException("Another exclusive job is already running.")
+      }
+      cancelKeepAliveTimer()
+      activeRequestAdmissions++
+      lease = RequestAdmission(::releaseRequestAdmission)
+      val loaded = defaultModel
+      if (loaded != null) {
+        modelToReload = loaded
+        keepAliveUnloadedRef.set(loaded.name to loaded.prefsKey)
+        defaultModel = null
+        modelCache.remove(loaded.name, loaded)
+        ServerMetrics.onModelIdleUnloaded()
+      }
+    }
+    try {
+      modelToReload?.let { model ->
+        Log.i(TAG, "Releasing LLM engine ${model.name} for exclusive work")
+        ServerLlmModelHelper.safeCleanup(model)
+        System.gc()
+      }
+      return block()
+    } finally {
+      try {
+        val model = modelToReload
+        if (model != null) {
+          val reloaded = reloadModelFromIdle()
+          if (reloaded == null) {
+            Log.e(TAG, "Failed to reload ${model.name} after exclusive work; restoring idle marker for retry")
+            synchronized(keepAliveLock) {
+              keepAliveUnloadedRef.set(model.name to model.prefsKey)
+            }
+            ServerMetrics.onModelIdleUnloaded()
+          }
+        }
+      } finally {
+        exclusiveWorkActive.set(false)
+        lease?.close()
+      }
+    }
   }
 
   private fun releaseRequestAdmission() {
@@ -632,6 +712,9 @@ class ModelLifecycle(
     // The HTTP layer holds RequestAdmission across this call and the complete response.
     // This lock makes selection atomic with unload/reload lifecycle transitions.
     synchronized(keepAliveLock) {
+      if (exclusiveWorkActive.get()) {
+        return ModelSelection.Error(503, "Image generation is in progress. Retry when it finishes.")
+      }
       // If model was unloaded due to keep_alive idle timeout, auto-reload it.
       // After reload, fall through to the name-matching check below — don't return Ok
       // blindly, since the client may have requested a different model than what was

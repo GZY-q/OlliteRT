@@ -63,16 +63,28 @@ class ModelAllowlistLoader(
     return readFromDisk(filename)
   }
 
-  /** Read allowlist from APK's bundled assets (fallback for fresh install). */
-  override fun readFromAssets(): ModelAllowlist? {
-    return try {
-      val content = context.assets.open(MODEL_ALLOWLIST_FILENAME).bufferedReader().use { it.readText() }
-      Log.d(TAG, "Loaded bundled model allowlist from assets")
-      ModelAllowlistJson.decode(content)
-    } catch (e: Exception) {
-      Log.e(TAG, "Failed to read bundled model allowlist from assets", e)
-      null
+  /**
+   * Read allowlist from APK's bundled assets (fallback for fresh install).
+   *
+   * Built-in repos each have their own asset; the Official repo has no dedicated
+   * asset, so a missing named asset falls back to the default bundled file.
+   */
+  override fun readFromAssets(assetName: String?): ModelAllowlist? {
+    val candidates = listOfNotNull(assetName?.takeIf { it.isNotEmpty() }, MODEL_ALLOWLIST_FILENAME).distinct()
+    for (name in candidates) {
+      try {
+        val content = context.assets.open(name).bufferedReader().use { it.readText() }
+        Log.d(TAG, "Loaded bundled model allowlist from assets: $name")
+        return ModelAllowlistJson.decode(content)
+      } catch (e: java.io.FileNotFoundException) {
+        // Try the next candidate.
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to read bundled model allowlist asset: $name", e)
+        return null
+      }
     }
+    Log.e(TAG, "No bundled model allowlist asset found (looked for $candidates)")
+    return null
   }
 
   private fun readFromDisk(fileName: String): ModelAllowlist? {

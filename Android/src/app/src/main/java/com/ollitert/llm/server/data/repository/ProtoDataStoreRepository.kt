@@ -66,6 +66,13 @@ interface ProtoDataStoreRepository {
   suspend fun readRepositories(): List<Repository>
   suspend fun addRepository(repo: Repository)
   suspend fun seedRepositoryIfAbsent(repo: Repository)
+
+  /**
+   * Seeds a built-in repo at the head of the list. Repo order decides which source
+   * wins for a model ID that appears in several sources, so the preferred built-in
+   * source must be inserted first.
+   */
+  suspend fun seedRepositoryFirstIfAbsent(repo: Repository)
   suspend fun updateRepository(repo: Repository)
   suspend fun toggleRepositoryEnabled(id: String, enabled: Boolean)
   suspend fun removeRepository(id: String)
@@ -284,6 +291,21 @@ internal class DefaultProtoDataStoreRepository(
     }
   }
 
+  override suspend fun seedRepositoryFirstIfAbsent(repo: Repository) {
+    dataStore.updateData { settings ->
+      if (settings.repositoriesList.any { it.id == repo.id }) {
+        settings
+      } else {
+        val existing = settings.repositoriesList
+        settings.toBuilder()
+          .clearRepositories()
+          .addRepositories(repo.toProto())
+          .addAllRepositories(existing)
+          .build()
+      }
+    }
+  }
+
   override suspend fun updateRepository(repo: Repository) {
     dataStore.updateData { settings ->
       val index = settings.repositoriesList.indexOfFirst { it.id == repo.id }
@@ -323,16 +345,13 @@ internal class DefaultProtoDataStoreRepository(
 
   override suspend fun resetRepositories() {
     dataStore.updateData { settings ->
-      val official = settings.repositoriesList.find { it.isBuiltIn }
+      // Keep every built-in source, in its current order.
+      val builtIns = settings.repositoriesList.filter { it.isBuiltIn }
       settings.toBuilder()
         .clearRepositories()
-        .apply {
-          if (official != null) {
-            addRepositories(
-              official.toBuilder().setEnabled(true).setLastError("").build()
-            )
-          }
-        }
+        .addAllRepositories(
+          builtIns.map { it.toBuilder().setEnabled(true).setLastError("").build() }
+        )
         .build()
     }
   }

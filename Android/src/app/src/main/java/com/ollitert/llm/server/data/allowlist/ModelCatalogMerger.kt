@@ -37,6 +37,13 @@ class ModelCatalogMerger internal constructor(
   private val enabledCacheFilenames: () -> Set<String>? = { null },
   private val onError: (source: String, exception: Exception) -> Unit = { _, _ -> },
   private val discoveredModelsRepository: DiscoveredModelsRepository = DefaultDiscoveredModelsRepository { externalFilesDir },
+  /**
+   * Built-in repos that ship their list inside the APK and never refresh from the
+   * network, keyed by cache filename. They are merged ahead of every disk file so
+   * the server resolves a shared model ID to the bundled source, matching the
+   * ordering the Models screen uses. A disk cache with the same name takes over.
+   */
+  private val bundledRepoAssets: () -> Map<String, String> = { emptyMap() },
 ) {
   private val appVersion: SemVer? = SemVer.parse(appVersionName)
   @Volatile private var cached: ModelAllowlist? = null
@@ -103,7 +110,8 @@ class ModelCatalogMerger internal constructor(
     }
 
     // If no disk files but we have a bundled asset, use it
-    if (filesToProcess.isEmpty()) {
+    val bundledAssets = bundledRepoAssets()
+    if (filesToProcess.isEmpty() && bundledAssets.isEmpty()) {
       val assetContent = assetReader()
       if (assetContent != null) {
         try {
@@ -129,12 +137,29 @@ class ModelCatalogMerger internal constructor(
     } catch (e: Exception) { onError("bundled-asset", e) }
 
     val seenModelIds = mutableSetOf<String>()
-    for (file in filesToProcess) {
+
+    // Bundled repo assets come first: they are authoritative for their own models,
+    // and the first source to claim a model ID wins the dedupe below.
+    val sources = buildList {
+      for ((cacheName, content) in bundledAssets) {
+        val enabledHere = enabled == null || cacheName in enabled
+        if (enabledHere && filesToProcess.none { it.name == cacheName }) add(cacheName to content)
+      }
+      for (file in filesToProcess) {
+        try {
+          add(file.name to file.readText())
+        } catch (e: Exception) {
+          onError(file.name, e)
+        }
+      }
+    }
+
+    for ((sourceName, content) in sources) {
       try {
-        var decoded = ModelAllowlistJson.decode(file.readText())
+        var decoded = ModelAllowlistJson.decode(content)
 
         // For Official file: use bundled asset if it has higher contentVersion
-        if (file.name == MODEL_ALLOWLIST_OFFICIAL_FILENAME && bundledAllowlist != null) {
+        if (sourceName == MODEL_ALLOWLIST_OFFICIAL_FILENAME && bundledAllowlist != null) {
           if (bundledAllowlist.contentVersion > decoded.contentVersion) {
             decoded = bundledAllowlist
           }
@@ -151,11 +176,12 @@ class ModelCatalogMerger internal constructor(
           }
         }
       } catch (e: Exception) {
-        onError(file.name, e)
+        onError(sourceName, e)
       }
     }
 
-    lastSource = "external:${filesToProcess.first().absolutePath}"
+    lastSource = filesToProcess.firstOrNull()?.let { "external:${it.absolutePath}" }
+      ?: "bundled:${bundledAssets.keys.firstOrNull() ?: "none"}"
     lastContentVersion = bestContentVersion
     return ModelAllowlist(
       schemaVersion = 1,

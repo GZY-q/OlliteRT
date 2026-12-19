@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "sourceName": "Uncensored (Community)",
+  "sourceDescription": "Community .litertlm builds of refusal-reduced (abliterated / uncensored) fine-tunes. These are unofficial conversions — re-quantization can weaken the abliteration and change output quality. Bundled with the APK and never refreshed from the network.",
+  "sourceIconUrl": "",
+  "models": [
+    {
+      "name": "Gemma-4-E4B-Abliterated",
+      "modelId": "olekk/gemma-4-E4B-it-abliterated-litert-lm",
+      "modelFile": "gemma-4-E4B-it-abliterated.litertlm",
+      "description": "Abliterated Gemma 4 E4B built by patching Google's official bundle rather than re-exporting it: per-layer refusal directions are projected out of the int4/int8 `o_proj` and `down_proj` weights in place. Mixed wNa8o8 quantization, MTP speculative decoding and both multimodal encoders stay intact, so it behaves like the stock E4B apart from refusals. The reference implementation for the in-place method.",
+      "sizeInBytes": 3659530240,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "a4eecccd3b0ba1777660180cda60a396eedcb8aa",
+      "llmSupportImage": true,
+      "llmSupportAudio": true,
+      "llmSupportThinking": true,
+      "llmSupportTools": true,
+      "llmSupportSpeculativeDecoding": true,
+      "badge": "best_overall",
+      "pinned": true,
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Gemma-4-E2B-Abliterated",
+      "modelId": "csabag76/gemma-4-E2B-it-abliterated-litert-lm",
+      "modelFile": "gemma-4-E2B-it-abliterated.litertlm",
+      "description": "The E2B counterpart of the same in-place method: the int4 `o_proj` (all 35 layers) and `down_proj` (layers 0-14) tensors are dequantized, projection-debiased against per-layer refusal directions, then re-quantized onto the frozen per-channel scales. Vision encoder, audio encoder, MTP drafter, tokenizer and chat template are byte-identical to the official build, so it keeps every capability at the same size and speed.",
+      "sizeInBytes": 2588147712,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "6e6d6e68ab2ff9873e01d69d6c3421658fb4c840",
+      "llmSupportImage": true,
+      "llmSupportAudio": true,
+      "llmSupportThinking": true,
+      "llmSupportTools": true,
+      "llmSupportSpeculativeDecoding": true,
+      "badge": "new",
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Gemma-4-E2B-Uncensored-MAX",
+      "modelId": "PeppX/gemma-4-e2b-uncensored-litertlm",
+      "modelFile": "gemma-4-E2B-it-Uncensored-MAX.litertlm",
+      "description": "INT4 (`dynamic_wi4_afp32`) export of `prithivMLmods/gemma-4-E2B-it-Uncensored-MAX` built with the public `litert-torch` pipeline. Text only — the vision and audio weights were stripped to keep the bundle at 2.4 GB. 32K context, thinking supported, no native tool calling.",
+      "sizeInBytes": 2550041824,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "0adcc4e5497d0bd4202a7a6f2c72c00d1a0d4be9",
+      "llmSupportImage": false,
+      "llmSupportAudio": false,
+      "llmSupportThinking": true,
+      "llmSupportTools": false,
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Gemma-4-E2B-Huihui-Abliterated",
+      "modelId": "edp1096/Huihui-gemma-4-E2B-it-abliterated-litert-lm",
+      "modelFile": "Huihui-gemma-4-E2B-it-abliterated.litertlm",
+      "description": "On-device build of `huihui-ai/Huihui-gemma-4-E2B-it-abliterated`. At 4.9 GB it keeps more weight precision than the 2.4 GB INT4 builds, at the cost of a 12 GB device and a longer load. Text only.",
+      "sizeInBytes": 5247716576,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "07329ac276511a2fec954aa00e356c8915986f47",
+      "llmSupportImage": false,
+      "llmSupportAudio": false,
+      "llmSupportThinking": false,
+      "llmSupportTools": false,
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Gemma-4-E4B-Huihui-Abliterated",
+      "modelId": "vokash3/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-LiteRT-LM",
+      "modelFile": "Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated.litertlm",
+      "description": "LiteRT-LM build of `huihui-ai/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated`, converted from the unquantized QAT checkpoint rather than from an already-quantized release — fewer quantization steps between the abliterated weights and what the phone runs. Text only, 12 GB device.",
+      "sizeInBytes": 4309601504,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "589264087504a74d02b6c54c1f71e2e99f14963a",
+      "llmSupportImage": false,
+      "llmSupportAudio": false,
+      "llmSupportThinking": false,
+      "llmSupportTools": false,
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Qwen3-4B-Abliterated",
+      "modelId": "DuoNeural/Qwen3-4B-LiteRT",
+      "modelFile": "model.litertlm",
+      "description": "INT4 LiteRT build of `DuoNeural/Qwen3-4B-Abliterated`. At 2.1 GB it is the lightest way to get a 4B-class uncensored model onto an 8 GB phone, at the cost of a shorter usable context. Different response style from the Gemma builds.",
+      "sizeInBytes": 2244673536,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "e3884f3b7b734fdcc688d56f23c4b34022365e31",
+      "llmSupportImage": false,
+      "llmSupportAudio": false,
+      "llmSupportThinking": false,
+      "llmSupportTools": false,
+      "defaultConfig": {
+        "topK": 20,
+        "topP": 0.95,
+        "temperature": 0.7,
+        "maxContextLength": 16384,
+        "maxTokens": 2048,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    },
+    {
+      "name": "Qwen2.5-1.5B-Uncensored",
+      "modelId": "Shaurya2020/Qwen2.5-1.5B-Instruct-uncensored-litert",
+      "modelFile": "Qwen2.5-1.5B-Instruct-uncensored_dynamic_wi8_afp32_ekv1280.litertlm",
+      "description": "Small INT8 (`dynamic_wi8_afp32`) uncensored Qwen2.5 1.5B build with a 1280-token KV cache. Runs on 6 GB devices and loads in seconds — useful as a fast always-on endpoint, but weak at coding and long reasoning.",
+      "sizeInBytes": 1802859440,
+      "minDeviceMemoryInGb": 6,
+      "commitHash": "3be3dd861757702033192e2789d6fc8e854a6234",
+      "llmSupportImage": false,
+      "llmSupportAudio": false,
+      "llmSupportThinking": false,
+      "llmSupportTools": false,
+      "defaultConfig": {
+        "topK": 20,
+        "topP": 0.8,
+        "temperature": 0.7,
+        "maxContextLength": 1280,
+        "maxTokens": 1024,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      }
+    }
+  ]
+}

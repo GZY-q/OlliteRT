@@ -36,7 +36,9 @@ class RouteResolverTest {
   fun unsupportedEndpointsReturnDescriptiveMessages() {
     assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/embeddings"))
     assertNull(RouteResolver.getUnsupportedEndpointMessage("/v1/audio/transcriptions"))
-    assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/images/generations"))
+    // /v1/images/generations is served; edits and variations are not.
+    assertNull(RouteResolver.getUnsupportedEndpointMessage("/v1/images/generations"))
+    assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/images/edits"))
     assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/fine_tuning/jobs"))
     assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/fine-tuning/jobs"))
     assertNotNull(RouteResolver.getUnsupportedEndpointMessage("/v1/files"))

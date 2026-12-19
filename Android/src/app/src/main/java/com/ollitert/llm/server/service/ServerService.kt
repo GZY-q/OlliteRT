@@ -42,6 +42,7 @@ import com.ollitert.llm.server.data.model.EventCategory
 import com.ollitert.llm.server.data.prefs.LOG_ERROR_PREVIEW_LONG_CHARS
 import com.ollitert.llm.server.data.model.LogLevel
 import com.ollitert.llm.server.data.allowlist.MODEL_ALLOWLIST_FILENAME
+import com.ollitert.llm.server.data.allowlist.readBundledSourceAssets
 import com.ollitert.llm.server.data.model.Model
 import com.ollitert.llm.server.data.allowlist.ModelCatalogMerger
 import com.ollitert.llm.server.data.repository.ImportedModelRecoveryException
@@ -148,6 +149,9 @@ class ServerService : Service() {
           } catch (e: Exception) { Log.w(TAG, "Failed to read enabled repository filenames from DataStore", e); null }
         },
         onError = { source, ex -> Log.w(TAG, "Allowlist parse error ($source)", ex) },
+        bundledRepoAssets = {
+          assets.readBundledSourceAssets()
+        },
       )
       modelLifecycle = ModelLifecycle(
         context = this,

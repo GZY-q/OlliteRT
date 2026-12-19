@@ -48,6 +48,10 @@
 # Keep the LiteRT LM SDK classes (native bridge)
 -keep class com.google.ai.edge.litertlm.** { *; }
 
+# --- LiteRT (image-generation CompiledModel pipeline) ---
+# Keep the LiteRT runtime classes (JNI bridge: CompiledModel, TensorBuffer, Options)
+-keep class com.google.ai.edge.litert.** { *; }
+
 # --- Compose ---
 # Compose compiler handles most optimizations; keep runtime stability annotations
 -dontwarn androidx.compose.**

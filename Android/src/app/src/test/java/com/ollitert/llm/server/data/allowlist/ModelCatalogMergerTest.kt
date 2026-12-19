@@ -388,6 +388,72 @@ class ModelCatalogMergerTest {
   }
 
   @Test
+  fun bundledRepoAssetWinsDedupeForSharedModelId() {
+    val dir = createTempDirectory("allowlist-bundled-repo").toFile()
+    try {
+      val official = """{"contentVersion":1,"models":[
+        {"name":"Shared-Official","modelId":"c/shared","modelFile":"s.litertlm","description":"o","sizeInBytes":100,"defaultConfig":{}},
+        {"name":"OfficialOnly","modelId":"c/off","modelFile":"o.litertlm","description":"o","sizeInBytes":100,"defaultConfig":{}}
+      ]}"""
+      File(dir, "model_allowlist_official.json").writeText(official)
+
+      val bundled = """{"contentVersion":2,"models":[
+        {"name":"Shared-Bundled","modelId":"c/shared","modelFile":"s.litertlm","description":"b","sizeInBytes":100,"defaultConfig":{}},
+        {"name":"BundledOnly","modelId":"c/bundled","modelFile":"b.litertlm","description":"b","sizeInBytes":100,"defaultConfig":{}}
+      ]}"""
+      val loader = ModelCatalogMerger(
+        externalFilesDir = dir,
+        bundledRepoAssets = { mapOf("model_allowlist_modelscope_cn.json" to bundled) },
+      )
+
+      val names = loader.load().map { it.name }
+      assertEquals(listOf("Shared-Bundled", "BundledOnly", "OfficialOnly"), names)
+      assertEquals(2, loader.lastContentVersion)
+    } finally {
+      dir.deleteRecursively()
+    }
+  }
+
+  @Test
+  fun bundledRepoAssetIsSkippedWhenItsRepoIsDisabled() {
+    val dir = createTempDirectory("allowlist-bundled-disabled").toFile()
+    try {
+      val bundled = """{"contentVersion":2,"models":[
+        {"name":"BundledOnly","modelId":"c/bundled","modelFile":"b.litertlm","description":"b","sizeInBytes":100,"defaultConfig":{}}
+      ]}"""
+      val loader = ModelCatalogMerger(
+        externalFilesDir = dir,
+        enabledCacheFilenames = { setOf("model_allowlist_official.json") },
+        bundledRepoAssets = { mapOf("model_allowlist_modelscope_cn.json" to bundled) },
+      )
+      assertTrue(loader.load().isEmpty())
+    } finally {
+      dir.deleteRecursively()
+    }
+  }
+
+  @Test
+  fun diskCacheSupersedesBundledRepoAssetWithSameName() {
+    val dir = createTempDirectory("allowlist-bundled-shadow").toFile()
+    try {
+      val onDisk = """{"contentVersion":9,"models":[
+        {"name":"FromDisk","modelId":"c/disk","modelFile":"d.litertlm","description":"d","sizeInBytes":100,"defaultConfig":{}}
+      ]}"""
+      File(dir, "model_allowlist_modelscope_cn.json").writeText(onDisk)
+      val bundled = """{"contentVersion":2,"models":[
+        {"name":"FromBundled","modelId":"c/bundled","modelFile":"b.litertlm","description":"b","sizeInBytes":100,"defaultConfig":{}}
+      ]}"""
+      val loader = ModelCatalogMerger(
+        externalFilesDir = dir,
+        bundledRepoAssets = { mapOf("model_allowlist_modelscope_cn.json" to bundled) },
+      )
+      assertEquals(listOf("FromDisk"), loader.load().map { it.name })
+    } finally {
+      dir.deleteRecursively()
+    }
+  }
+
+  @Test
   fun reportsMalformedAssetAndUnavailableProviderRegistries() {
     val errors = mutableListOf<Pair<String, Exception>>()
     val loader = ModelCatalogMerger(

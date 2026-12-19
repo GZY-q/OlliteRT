@@ -12,6 +12,7 @@ OlliteRT exposes an OpenAI-compatible HTTP API. The listener address, client IP 
 - [Anthropic Messages](#anthropic-messages--post-v1messages)
 - [Anthropic Token Counter](#anthropic-token-counter--post-v1messagescount_tokens)
 - [Audio Transcriptions](#audio-transcriptions--post-v1audiotranscriptions)
+- [Image Generation (PoC)](#image-generation-poc--post-v1imagesgenerations)
 - [Models](#models--get-v1models)
 - [Model Detail](#model-detail--get-v1modelsid)
 - [Health](#health--get-health)
@@ -32,6 +33,7 @@ OlliteRT exposes an OpenAI-compatible HTTP API. The listener address, client IP 
 | `POST` | `/v1/messages` | Anthropic Messages API (streaming + non-streaming) |
 | `POST` | `/v1/messages/count_tokens` | Anthropic input-token estimator |
 | `POST` | `/v1/audio/transcriptions` | Audio transcription |
+| `POST` | `/v1/images/generations` | On-device text-to-image (PoC, Bonsai Image 4B — see [Image Generation](#image-generation-poc--post-v1imagesgenerations)) |
 | `GET`  | `/v1/models` | List available models |
 | `GET`  | `/v1/models/{id}` | Get detail for a specific model |
 | `GET`  | `/` or `/v1` | Server info (version, status, endpoints) |
@@ -444,6 +446,83 @@ curl http://PHONE_IP:8000/v1/audio/transcriptions \
   -F file=@recording.wav \
   -F response_format=json
 ```
+
+## Image Generation (PoC) — `POST /v1/images/generations`
+
+Runs the on-device Bonsai Image 4B diffusion pipeline (LiteRT `CompiledModel` on CPU/XNNPACK)
+and returns an OpenAI-compatible response with a base64 PNG. This is a proof of concept with
+deliberate limits:
+
+- `n` must be `1` — one image per request, generated serially.
+- `response_format` must be `b64_json` (the OpenAI default); `url` is rejected.
+- Square sizes only, as declared by `pipeline_meta.json` (`256x256` and `512x512`). When `size`
+  is omitted the server picks `256x256` if its graphs are present, otherwise the smallest ready
+  size.
+- Generation takes tens of seconds to several minutes depending on device and size. The LLM
+  engine is **released** before the run (its weights are cleaned up, then reloaded afterwards) so
+  the diffusion graphs are not competing for RAM; an in-flight inference request makes the
+  endpoint return `503` instead of preempting it. While a run is active, chat requests receive
+  `503` ("Image generation is in progress").
+- The graphs must be on the device already (they are not shipped in the APK). When files are
+  missing the endpoint answers `503` and lists the missing filenames plus the target directory.
+
+### Model files
+
+Download the three 256×256 graphs (about 4.3 GB) from
+[`litert-community/Bonsai-Image-ternary-4B`](https://huggingface.co/litert-community/Bonsai-Image-ternary-4B)
+and push them into the app's external files dir under `image_models/bonsai/`:
+
+```bash
+hf download litert-community/Bonsai-Image-ternary-4B \
+  textenc_int4.tflite dit_256_int4b32.tflite vae_dec_256_fp32.tflite \
+  --local-dir bonsai-models
+adb push bonsai-models/textenc_int4.tflite bonsai-models/dit_256_int4b32.tflite \
+         bonsai-models/vae_dec_256_fp32.tflite \
+         /sdcard/Android/data/com.ollitert.llm.server/files/image_models/bonsai/
+```
+
+Use the `dev`/`beta` flavor package id (`com.ollitert.llm.server.dev` / `.beta`) when testing a
+non-stable build — the path is created the first time the app runs. For 512×512 push
+`dit_int4b32.tflite` and `vae_dec_fp32.tflite` into the same directory as well.
+`pipeline_meta.json`, `vocab.json` and `merges.txt` are bundled in the APK (synced from
+`/image_models/bonsai/`).
+
+### Request Body
+
+| Field | Type | Required | Description |
+|:------|:-----|:--------:|:------------|
+| `prompt` | string | Yes | Text prompt (max 244 tokens; prompts over the limit are rejected instead of truncated) |
+| `size` | string | No | `"256x256"` or `"512x512"` (default: `256x256` when ready) |
+| `n` | integer | No | Must be `1` if present |
+| `response_format` | string | No | `b64_json` (default); `url` is rejected |
+| `steps` | integer | No | Sampling steps, 1–8 (default `4`; the model is step-distilled) |
+| `seed` | integer | No | Seed for the deterministic noise stream (default: random) |
+| `model` | string | No | Accepted and ignored |
+
+### Response
+
+```json
+{
+  "created": 1790000000,
+  "data": [
+    { "b64_json": "iVBORw0KGgo..." }
+  ]
+}
+```
+
+### Example (curl)
+
+```bash
+curl http://PHONE_IP:8000/v1/images/generations \
+  -H "Authorization: Bearer your-token" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"a red fox sitting in fresh snow at sunrise","size":"256x256","seed":7}' \
+  | python3 -c 'import sys,json,base64;open("out.png","wb").write(base64.b64decode(json.load(sys.stdin)["data"][0]["b64_json"]))'
+```
+
+Errors: `400` for invalid fields / prompt too long; `503` when an inference request is in
+flight, another image is being generated, the graphs are missing (message lists files and the
+directory), or the model is recovering from an OOM; `500` on generation failure.
 
 ## Models — `GET /v1/models`
 

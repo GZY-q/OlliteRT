@@ -15,5 +15,5 @@
   ~ limitations under the License.
   -->
 <resources>
-    <string name="app_label">OlliteRT Dev</string>
+    <string name="app_label" translatable="false">OlliteRT Dev</string>
 </resources>

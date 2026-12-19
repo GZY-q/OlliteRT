@@ -22,5 +22,10 @@ interface AllowlistLoader {
   fun readTestAllowlist(): ModelAllowlist?
   fun saveToDisk(content: String, filename: String = MODEL_ALLOWLIST_OFFICIAL_FILENAME)
   fun readFromDiskCache(filename: String = MODEL_ALLOWLIST_OFFICIAL_FILENAME): ModelAllowlist?
-  fun readFromAssets(): ModelAllowlist?
+  /**
+   * Reads a bundled allowlist asset. [assetName] selects a repo-specific asset
+   * (a built-in repo's [com.ollitert.llm.server.data.model.Repository.cacheFilename]);
+   * when it is null or missing, the default bundled asset is used.
+   */
+  fun readFromAssets(assetName: String? = null): ModelAllowlist?
 }

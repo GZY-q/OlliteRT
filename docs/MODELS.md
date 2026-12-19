@@ -18,6 +18,7 @@
 
 | Model | Size | Context | Capabilities | Min RAM | Best For |
 |:------|-----:|--------:|:-------------|--------:|:---------|
+| **MNN-Pocket-0.3B** | 305 MB | 4K | Text · Tools (text-mode) | 4 GB | Smallest bundled option, Chinese + English, fastest responses |
 | **Gemma 4 E2B** | 2.4 GB | 32K | Text · Vision · Audio · Thinking · Tools · MTP | 8 GB | All-rounder — chat, vision, audio, tool calling |
 | **Gemma 4 E4B** | 3.4 GB | 32K | Text · Vision · Audio · Thinking · Tools · MTP | 12 GB | Higher quality than E2B, same capabilities, needs more RAM |
 | **Gemma 3n E2B** | 3.4 GB | 4K | Text · Vision · Audio | 8 GB | Vision and audio tasks on 8 GB devices |
@@ -27,6 +28,9 @@
 | **DeepSeek-R1 1.5B** | 1.7 GB | 4K | Text | 6 GB | Reasoning-focused, includes chain-of-thought |
 
 The models in this table are downloaded from [Hugging Face](https://huggingface.co/litert-community). OlliteRT runs `.litertlm` files on the device with Google's [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) runtime.
+
+> [!NOTE]
+> **MNN-Pocket-0.3B** is Taobao's MNN team model, converted to `.litertlm` by the LiteRT community. Its model card declares `min_runtime_version: 0.19.1`, so it needs OlliteRT 0.9.8 or newer and is hidden on older builds. It is text-only, emits tool calls as a bare JSON object in the reply text (leave **Tool Schema Injection** off for it), and recommends top-k 20 / top-p 0.8 / temperature 0.8 — the values in its bundled entry.
 
 ## Which Model Should I Pick?
 
@@ -140,9 +144,27 @@ You can also edit all of these settings after import via the model's inference s
 
 OlliteRT uses a model source system for managing where models come from — similar to how F-Droid manages app repositories. Each model source is a JSON URL that provides a list of models available for download.
 
-### Built-in Source
+### Built-in Sources
 
-The **Official** model source is included by default and points to the [LiteRT community](https://huggingface.co/litert-community) models on HuggingFace. It cannot be removed.
+Three sources are bundled with the app:
+
+| Source | Where models come from | Refresh |
+|:-------|:-----------------------|:--------|
+| **ModelScope 国内加速** | [modelscope.cn](https://modelscope.cn) mirror of the same `.litertlm` files (Aliyun CDN) | Ships with the APK; updated when a new app version bundles a higher `contentVersion` |
+| **Official** | [LiteRT community](https://huggingface.co/litert-community) models on HuggingFace | Fetched from GitHub roughly every 24 hours |
+| **Uncensored (Community)** | Community `.litertlm` builds of abliterated / uncensored fine-tunes on HuggingFace | Ships with the APK; updated when a new app version bundles a higher `contentVersion` |
+
+The ModelScope source is listed first and therefore wins for any model ID it shares with the Official source — that is what makes downloads take the domestic CDN path. The Official source keeps contributing models the bundled list does not cover yet. None of the three sources can be removed; all can be disabled.
+
+Source order matters because duplicate model IDs resolve to the first enabled source, so the bundled sources are seeded at the head of the list on first launch and added the same way when an existing install upgrades to a version that bundles them. The Uncensored source is seeded last because it lists model IDs no other source carries, so its position never affects precedence.
+
+The bundled lists live under [`model_allowlists/v1/`](../model_allowlists/v1) and are copied into the APK assets by the `syncAllowlist` Gradle task. Asset names must match `repoCacheFilename(id)`:
+- `model_allowlist_modelscope_cn.json` → `modelscope_cn`
+- `model_allowlist_uncensored.json` → `uncensored`
+
+> [!WARNING]
+> The Uncensored source is community-maintained. Those models are unofficial conversions: re-quantization during packaging can weaken the abliteration and change output quality, and a few of them were never downloaded by anyone before being listed. They are listed so they are discoverable, not as an endorsement. See the source's `sourceDescription` in-app and the upstream model cards before relying on them.
+
 
 ### Custom Model Sources
 
@@ -158,7 +180,7 @@ The JSON file must follow the [Model Allowlist Schema](MODEL_ALLOWLIST_SCHEMA.md
 
 Custom model sources can be enabled, disabled, or removed at any time. Disabled sources are hidden from the Models screen but their configuration is preserved.
 
-When enabled sources list the same model ID, the Official source takes precedence. Disable it to use a custom entry for that model. In a custom model list, `url` must be a direct URL to the model file, not a mirror's homepage; `sizeInBytes` must match the file's exact size.
+When enabled sources list the same model ID, the first enabled source wins — that is the bundled ModelScope source unless it has been disabled. In a custom model list, `url` must be a direct URL to the model file, not a mirror's homepage; `sizeInBytes` must match the file's exact size.
 
 ### Incompatible Models
 
