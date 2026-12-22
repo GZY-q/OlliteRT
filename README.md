@@ -42,6 +42,13 @@
 - **LiteRT-LM 0.19.1** —— 升级运行时，支持 MNN-Pocket-0.3B 等新模型；推测解码改为按引擎配置
 - **简体中文界面** —— 新增 `values-zh-rCN` 完整翻译，跟随系统语言切换
 
+## Keywords / 关键词
+
+OlliteRT 是一款 Android 端侧大模型与本地 AI 服务器，支持离线推理、OpenAI 兼容接口与手机端文生图；以下关键词便于在搜索引擎与 GitHub 中发现本项目：
+
+- **中文关键词**：端侧大模型、安卓本地大模型、手机大模型服务器、离线 AI、本地推理、私有化部署、无 API Key、OpenAI 兼容 API、Anthropic 兼容、局域网 LLM 服务、自托管大模型、移动端 AI、文生图、Qwen-Image、GGUF、LiteRT-LM、ModelScope 国内模型源、Gemma、DeepSeek-R1、Qwen、Jetpack Compose
+- **English keywords**: Android LLM server, on-device LLM, local LLM, offline AI, private AI server, OpenAI-compatible API, Anthropic Messages API, LiteRT-LM, edge AI, mobile inference, self-hosted LLM, Android text-to-image, Qwen-Image-2.1-Omni, GGUF, Bonsai Image 4B, stable-diffusion.cpp, Gemma 4, Qwen 2.5, DeepSeek-R1, ModelScope, Hugging Face, Jetpack Compose
+
 ## Features
 - **Multi-model Support** — Browse and download models from Hugging Face or ModelScope, import local `.litertlm` files, or add custom model sources via JSON file or URL. Three built-in sources (ModelScope CN, Official, Uncensored community) are bundled; the CN source is prioritized so downloads use the domestic CDN
 - **Multimodal & Reasoning** — Vision, audio, thinking, streaming support, and tool calling (experimental) for capable models
@@ -142,7 +149,7 @@ Full API docs and examples: **[docs/api/API.md](docs/api/API.md)**
 - **Tool calling is model-dependent** — Native tool calling requires models trained for function calling (such as Gemma 4). For models that don't support native tool calling, you can disable **Tool Schema Injection** in settings to use prompt-based fallback parsing instead.
 - **Token counts are estimated** — the LiteRT runtime doesn't expose a tokenizer API, so counts are approximated using character length ÷ 4. Reasonably accurate for English text, less so for code or multilingual content.
 - **Imported models are copied to app storage** — when importing a model from your device, the file is copied rather than moved. You can delete the original after import to reclaim space.
-- **No GGUF support** — only `.litertlm` models are supported (LiteRT runtime limitation). Models are available from the [LiteRT Community on HuggingFace](https://huggingface.co/litert-community). Advanced users can convert HuggingFace models to `.litertlm` using Google's [`litert-torch`](https://github.com/google-ai-edge/litert-torch) tooling (Linux, 32GB+ RAM required).
+- **No GGUF support for LLM models** — LLM inference only supports `.litertlm` models (LiteRT runtime limitation). Models are available from the [LiteRT Community on HuggingFace](https://huggingface.co/litert-community). Advanced users can convert HuggingFace models to `.litertlm` using Google's [`litert-torch`](https://github.com/google-ai-edge/litert-torch) tooling (Linux, 32GB+ RAM required). The Qwen-Image-2.1-Omni **image generation** backend does use GGUF files through stable-diffusion.cpp (see [API docs](docs/api/API.md)).
 - **LiteRT runtime constraints** — OlliteRT is built on Google's [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) runtime, optimized for mobile. Features like logprobs, grammar-based output constraints, repetition penalties, and LoRA adapters are not available.
 
 </details>
