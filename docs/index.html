@@ -3,213 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OlliteRT — Android 端侧大模型与本地文生图服务器 | On-device LLM Server</title>
-  <meta name="description" content="OlliteRT 将安卓手机变成完全离线、OpenAI 兼容的端侧大模型服务器：基于 LiteRT-LM 本地运行 Gemma、Qwen、DeepSeek 等模型，支持手机端文生图（Bonsai Image 4B / Qwen-Image-2.1-Omni GGUF）、ModelScope 国内模型源、简体中文界面与局域网 API，无 API Key、无私密数据上传。" />
-  <meta name="keywords" content="OlliteRT,端侧大模型,安卓本地大模型,手机大模型服务器,离线AI,本地推理,私有化部署,OpenAI兼容API,Anthropic兼容,局域网LLM,自托管大模型,移动端AI,文生图,Qwen-Image,GGUF,LiteRT-LM,ModelScope,国内模型源,Gemma,DeepSeek-R1,Qwen,Android LLM server,on-device LLM,local LLM,offline AI,private AI server,edge AI,mobile inference,self-hosted LLM,Android text-to-image,Qwen-Image-2.1-Omni,Bonsai Image 4B,stable-diffusion.cpp,Jetpack Compose,Kotlin" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="author" content="GZY-q / NightMean" />
+  <title>OlliteRT 中文版 — Android 端侧大模型服务器（Fork 自 NightMean/OlliteRT）</title>
+  <meta name="description" content="OlliteRT 中文版：Fork 自 NightMean/OlliteRT，提供简体中文界面、ModelScope 国内模型加速源与端侧文生图。把安卓手机变成离线、OpenAI 兼容的本地大模型服务器。" />
+  <meta name="keywords" content="OlliteRT,OlliteRT 中文版,端侧大模型,安卓本地大模型,离线AI,本地推理,OpenAI兼容API,LiteRT-LM,文生图,Qwen-Image,GGUF,ModelScope,国内模型源,Gemma,DeepSeek-R1,Qwen,Android LLM server,on-device LLM,local LLM,offline AI,private AI server,edge AI,self-hosted LLM,text-to-image" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://gzy-q.github.io/OlliteRT/" />
-
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="OlliteRT" />
-  <meta property="og:title" content="OlliteRT — Android 端侧大模型与本地文生图服务器" />
-  <meta property="og:description" content="把安卓手机变成 OpenAI 兼容的本地 LLM 服务器：完全离线、无 API Key、支持文生图与国内模型加速源。" />
+  <meta property="og:title" content="OlliteRT 中文版 — Android 端侧大模型服务器" />
+  <meta property="og:description" content="Fork 自 NightMean/OlliteRT：简体中文界面、国内模型加速源与端侧文生图。" />
   <meta property="og:url" content="https://gzy-q.github.io/OlliteRT/" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="OlliteRT — Android 端侧大模型与本地文生图服务器" />
-  <meta name="twitter:description" content="Turn your Android phone into an OpenAI-compatible local LLM &amp; image generation server." />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "OlliteRT",
-    "alternateName": "OlliteRT Android LLM Server",
-    "description": "将安卓手机变成完全离线、OpenAI 兼容的端侧大模型与文生图服务器。Turn your Android phone into an OpenAI-compatible local LLM and text-to-image server.",
+    "name": "OlliteRT 中文版",
+    "description": "Fork 自 NightMean/OlliteRT 的 Android 端侧大模型与文生图服务器中文增强版。",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Android 12+ (arm64-v8a)",
-    "softwareHelp": "https://github.com/GZY-q/OlliteRT/tree/main/docs",
     "codeRepository": "https://github.com/GZY-q/OlliteRT",
+    "isBasedOn": "https://github.com/NightMean/OlliteRT",
     "url": "https://gzy-q.github.io/OlliteRT/",
-    "downloadUrl": "https://github.com/NightMean/ollitert/releases/latest",
-    "license": "https://www.apache.org/licenses/LICENSE-2.0",
-    "inLanguage": ["zh-CN", "en"],
-    "keywords": "端侧大模型, 安卓本地大模型, 离线 AI, OpenAI 兼容 API, LiteRT-LM, 文生图, Qwen-Image, GGUF, on-device LLM, Android LLM server, offline AI, edge AI",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "author": {
-      "@type": "Person",
-      "name": "NightMean",
-      "url": "https://github.com/NightMean"
-    }
+    "inLanguage": "zh-CN",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0"
   }
   </script>
 
   <style>
-    :root {
-      --bg: #f7f8fa;
-      --surface: #ffffff;
-      --text: #1a1f2b;
-      --muted: #5b6475;
-      --border: #e2e6ee;
-      --accent: #2f6feb;
-      --accent-soft: #eaf1ff;
-    }
+    :root { --bg:#f7f8fa; --fg:#1a1f2b; --muted:#5b6475; --line:#e2e6ee; --accent:#2f6feb; }
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #11151d;
-        --surface: #1a202b;
-        --text: #e8ecf4;
-        --muted: #a1aab9;
-        --border: #2b3342;
-        --accent: #6ea1ff;
-        --accent-soft: #1e2c45;
-      }
+      :root { --bg:#11151d; --fg:#e8ecf4; --muted:#a1aab9; --line:#2b3342; --accent:#6ea1ff; }
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    }
-    .wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
-    header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .nav { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 16px 0; }
-    .nav strong { font-size: 20px; margin-right: auto; }
-    .nav a { color: var(--accent); text-decoration: none; font-weight: 500; }
-    .nav a:hover { text-decoration: underline; }
-    .hero { padding: 56px 0 40px; }
-    .hero h1 { margin: 0 0 12px; font-size: clamp(28px, 5vw, 42px); line-height: 1.25; }
-    .hero p.lead { font-size: 19px; color: var(--muted); margin: 0 0 24px; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn {
-      display: inline-block; padding: 10px 18px; border-radius: 8px;
-      text-decoration: none; font-weight: 600; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text);
-    }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    section { padding: 28px 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 22px; margin: 0 0 14px; }
-    h3 { font-size: 17px; margin: 20px 0 8px; }
-    ul { padding-left: 22px; margin: 8px 0; }
-    li { margin: 6px 0; }
-    code {
-      background: var(--accent-soft); color: var(--text);
-      padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
-    }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .tag {
-      background: var(--accent-soft); color: var(--text);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 3px 11px; font-size: 13px;
-    }
-    footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
-    a { color: var(--accent); }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg);
+      font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    .wrap { max-width:760px; margin:0 auto; padding:0 20px; }
+    .top { display:flex; gap:16px; align-items:center; padding:18px 0; border-bottom:1px solid var(--line); }
+    .top strong { font-size:19px; margin-right:auto; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    main { padding:56px 0 48px; }
+    h1 { margin:0 0 10px; font-size:clamp(28px,5vw,38px); line-height:1.25; }
+    .lead { font-size:18px; color:var(--muted); margin:0 0 22px; }
+    .fork { border-left:3px solid var(--accent); padding:6px 0 6px 14px; margin:0 0 28px; color:var(--muted); }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .btn { padding:9px 16px; border:1px solid var(--line); border-radius:8px; font-weight:600; }
+    .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    footer { border-top:1px solid var(--line); padding:18px 0 32px; color:var(--muted); font-size:13px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <strong>OlliteRT</strong>
-      <a href="#zh">中文介绍</a>
-      <a href="#en">English</a>
-      <a href="#keywords">关键词</a>
-      <a href="#api">API</a>
-      <a href="https://github.com/GZY-q/OlliteRT">GitHub 仓库</a>
-      <a href="https://github.com/GZY-q/OlliteRT/blob/main/README.md">README</a>
-    </div>
-  </header>
+  <div class="wrap top">
+    <strong>OlliteRT 中文版</strong>
+    <a href="https://github.com/GZY-q/OlliteRT">本仓库</a>
+    <a href="https://github.com/NightMean/OlliteRT">上游项目</a>
+  </div>
 
   <main class="wrap">
-    <div class="hero">
-      <h1>把安卓手机变成 OpenAI 兼容的端侧大模型服务器</h1>
-      <p class="lead">Turn your Android phone into an OpenAI-compatible local LLM &amp; image generation server — fully local, private, and open source.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/NightMean/ollitert/releases/latest">下载 APK / Download</a>
-        <a class="btn" href="https://github.com/GZY-q/OlliteRT">查看源码 / Source Code</a>
-        <a class="btn" href="https://github.com/GZY-q/OlliteRT/blob/main/docs/api/API.md">API 文档 / API Docs</a>
-      </div>
+    <h1>把安卓手机变成离线大模型服务器</h1>
+    <p class="lead">端侧推理 · OpenAI 兼容 API · 文生图 · 无需 API Key</p>
+    <p class="fork">本项目 <strong>Fork 自 <a href="https://github.com/NightMean/OlliteRT">NightMean/OlliteRT</a></strong>，相当于中文增强版：完整简体中文界面、ModelScope 国内模型加速源，并内置端侧文生图。</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/NightMean/ollitert/releases/latest">下载 APK</a>
+      <a class="btn" href="https://github.com/GZY-q/OlliteRT">查看源码</a>
+      <a class="btn" href="https://github.com/GZY-q/OlliteRT/blob/main/README.md">使用说明</a>
     </div>
-
-    <section id="zh">
-      <h2>中文介绍：什么是 OlliteRT？</h2>
-      <p><strong>OlliteRT 可以理解为安卓版 Ollama</strong>：选择模型、点击启动，手机即成为一台本地 LLM 服务器。它基于 Google 的 LiteRT-LM 在手机 GPU/CPU 上完成端侧推理，并以 OpenAI 兼容 HTTP API 的形式在局域网内提供服务 —— 不经过云端、不需要 API Key、不上传对话数据。</p>
-      <h3>核心能力</h3>
-      <ul>
-        <li><strong>端侧大模型本地推理</strong>：支持 Gemma 4 E2B/E4B、Gemma 3n、Gemma 3 1B、MNN-Pocket-0.3B、Qwen 2.5 1.5B、DeepSeek-R1 1.5B 等 <code>.litertlm</code> 模型，支持视觉、音频、思考、流式输出与实验性工具调用。</li>
-        <li><strong>手机端文生图（PoC）</strong>：内置「生图」页面，支持 Bonsai Image 4B（LiteRT <code>.tflite</code>）与 Qwen-Image-2.1-Omni GGUF（stable-diffusion.cpp 原生后端），可保存图片到相册；同时开放 <code>POST /v1/images/generations</code> 接口。</li>
-        <li><strong>国内模型源加速</strong>：内置 ModelScope 国内源与阿里云 CDN，优先使用国内加速下载；支持 Hugging Face、本地 <code>.litertlm</code> 导入与自定义 JSON 模型源。</li>
-        <li><strong>简体中文界面</strong>：完整 <code>values-zh-rCN</code> 翻译，跟随系统语言切换。</li>
-        <li><strong>OpenAI / Anthropic 兼容 API</strong>：兼容 Open WebUI、OpenClaw、Home Assistant、Python、curl 等客户端；提供 Prometheus 指标与 Home Assistant REST 控制接口。</li>
-        <li><strong>低功耗与可配置</strong>：开机自启、GPU/CPU 加速选择、闲置卸载、监听范围、客户端 IP 白名单与 Bearer Token 鉴权。</li>
-      </ul>
-      <h3>快速开始</h3>
-      <ol>
-        <li>下载并安装 Android 12+（arm64-v8a，建议 8 GB 以上内存）的 APK。</li>
-        <li>在「模型」页下载模型，推荐 Gemma 4 E2B（2.4 GB）。</li>
-        <li>点击模型卡片上的「启动服务器」。</li>
-        <li>在状态页获取地址（例如 <code>http://PHONE_IP:8000/v1</code>），用任意 OpenAI 兼容客户端连接。</li>
-      </ol>
-    </section>
-
-    <section id="en">
-      <h2>English: About OlliteRT</h2>
-      <p><strong>Think of OlliteRT as Ollama for Android.</strong> Pick a model, tap Start, and your phone becomes an on-device LLM server powered by Google's LiteRT-LM runtime, serving an OpenAI-compatible HTTP API over your local network. No cloud, no API keys, no subscriptions.</p>
-      <ul>
-        <li><strong>On-device LLM inference</strong> with Gemma 4, Gemma 3n, MNN-Pocket-0.3B, Qwen 2.5 and DeepSeek-R1 <code>.litertlm</code> models, plus vision, audio, thinking, streaming and experimental tool calling.</li>
-        <li><strong>On-device text-to-image</strong> via Bonsai Image 4B (LiteRT) or Qwen-Image-2.1-Omni GGUF (stable-diffusion.cpp JNI), exposed both in the app's Image tab and through <code>POST /v1/images/generations</code>.</li>
-        <li><strong>Domestic model sources</strong> with ModelScope CN / Alibaba CDN prioritized, alongside Hugging Face and custom JSON model repositories.</li>
-        <li><strong>Private, self-hosted AI server</strong> with bearer token auth, client IP rules, Prometheus metrics, Home Assistant REST API and full Simplified Chinese UI.</li>
-      </ul>
-    </section>
-
-    <section id="keywords">
-      <h2>关键词 / Keywords</h2>
-      <p>OlliteRT 是面向 Android 的端侧大模型、离线 AI 与本地推理服务器，支持私有化部署、OpenAI 兼容接口与手机端文生图。以下为项目相关检索词：</p>
-      <div class="tags">
-        <span class="tag">端侧大模型</span><span class="tag">安卓本地大模型</span><span class="tag">手机大模型服务器</span>
-        <span class="tag">离线 AI</span><span class="tag">本地推理</span><span class="tag">私有化部署</span>
-        <span class="tag">OpenAI 兼容 API</span><span class="tag">Anthropic 兼容</span><span class="tag">局域网 LLM 服务</span>
-        <span class="tag">自托管大模型</span><span class="tag">文生图</span><span class="tag">Qwen-Image</span>
-        <span class="tag">GGUF</span><span class="tag">LiteRT-LM</span><span class="tag">ModelScope 国内模型源</span>
-        <span class="tag">Gemma 4</span><span class="tag">DeepSeek-R1</span><span class="tag">Qwen 2.5</span>
-        <span class="tag">Android LLM server</span><span class="tag">on-device LLM</span><span class="tag">local LLM</span>
-        <span class="tag">offline AI</span><span class="tag">private AI server</span><span class="tag">edge AI</span>
-        <span class="tag">mobile inference</span><span class="tag">self-hosted LLM</span><span class="tag">Android text-to-image</span>
-        <span class="tag">Qwen-Image-2.1-Omni</span><span class="tag">Bonsai Image 4B</span><span class="tag">stable-diffusion.cpp</span>
-        <span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span>
-      </div>
-    </section>
-
-    <section id="api">
-      <h2>API 端点 / API Endpoints</h2>
-      <table>
-        <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>POST</td><td><code>/v1/chat/completions</code></td><td>OpenAI Chat Completions（流式 / 非流式）</td></tr>
-          <tr><td>POST</td><td><code>/v1/completions</code></td><td>OpenAI Completions</td></tr>
-          <tr><td>POST</td><td><code>/v1/responses</code></td><td>OpenAI Responses</td></tr>
-          <tr><td>POST</td><td><code>/v1/messages</code></td><td>Anthropic Messages API</td></tr>
-          <tr><td>POST</td><td><code>/v1/audio/transcriptions</code></td><td>音频转写 / Audio transcription</td></tr>
-          <tr><td>POST</td><td><code>/v1/images/generations</code></td><td>端侧文生图 / On-device text-to-image</td></tr>
-          <tr><td>GET</td><td><code>/v1/models</code></td><td>列出可用模型 / List models</td></tr>
-          <tr><td>GET</td><td><code>/metrics</code></td><td>Prometheus 指标 / Prometheus metrics</td></tr>
-        </tbody>
-      </table>
-      <p>完整文档见 <a href="https://github.com/GZY-q/OlliteRT/blob/main/docs/api/API.md">docs/api/API.md</a>。</p>
-    </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      Apache License 2.0 · 源码与文档：<a href="https://github.com/GZY-q/OlliteRT">github.com/GZY-q/OlliteRT</a> · 上游项目：<a href="https://github.com/NightMean/OlliteRT">NightMean/OlliteRT</a>
-    </div>
+  <footer class="wrap">
+    Apache 2.0 · 上游：<a href="https://github.com/NightMean/OlliteRT">NightMean/OlliteRT</a> · 本仓库：<a href="https://github.com/GZY-q/OlliteRT">GZY-q/OlliteRT</a>
   </footer>
 </body>
 </html>
