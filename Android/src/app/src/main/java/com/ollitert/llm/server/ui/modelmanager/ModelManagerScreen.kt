@@ -87,6 +87,7 @@ import com.ollitert.llm.server.data.model.RuntimeType
 import com.ollitert.llm.server.data.allowlist.UNKNOWN_REPO_LABEL
 import com.ollitert.llm.server.ui.common.OlliteSearchBar
 import com.ollitert.llm.server.ui.common.SCREEN_CONTENT_MAX_WIDTH
+import com.ollitert.llm.server.ui.imagegen.ImageModelEntryCard
 import com.ollitert.llm.server.ui.common.ShimmerModelCard
 import com.ollitert.llm.server.ui.common.matchesSearchQuery
 import com.ollitert.llm.server.data.model.ModelDownloadStatus
@@ -114,6 +115,7 @@ fun ModelManagerScreen(
   lastError: String? = null,
   onStopServer: () -> Unit = {},
   onSwitchModel: (String) -> Unit = {},
+  onOpenImageGeneration: () -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val showRecommendations by viewModel.showModelRecommendations.collectAsStateWithLifecycle()
@@ -312,6 +314,11 @@ fun ModelManagerScreen(
       verticalArrangement = Arrangement.spacedBy(8.dp),
       contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
     ) {
+      // Image model entry (Qwen-Image-2.1-Omni / Bonsai) — not part of the LLM catalog.
+      item(key = "image_model_entry") {
+        ImageModelEntryCard(onClick = onOpenImageGeneration)
+      }
+
       // Search bar
       item(key = "search_bar") {
         OlliteSearchBar(

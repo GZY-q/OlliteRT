@@ -92,3 +92,10 @@ Android/src/app/dev/
 .tmp/
 # Worktrees
 .worktrees/
+
+# stable-diffusion.cpp source checkout for the Qwen-Image native backend
+# (fetched by CMake FetchContent into build/.cxx; manual checkouts here are optional)
+Android/src/app/src/main/cpp/sd.cpp/
+
+# Workspace agent memory
+.workbuddy/

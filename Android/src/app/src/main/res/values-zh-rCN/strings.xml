@@ -795,8 +795,10 @@
 
   <!-- Navigation: Bottom bar tab labels -->
   <string name="nav_tab_models">模型</string>
+  <string name="nav_tab_chat">聊天</string>
   <string name="nav_tab_status">状态</string>
   <string name="nav_tab_logs">日志</string>
+  <string name="nav_tab_image">生图</string>
 
   <!-- Navigation: Storage/memory bars -->
   <string name="nav_storage_free_of">%1$s 可用 / 共 %2$s</string>
@@ -1259,4 +1261,70 @@
   <string name="provider_token_test_description">测试 %1$s</string>
   <string name="provider_token_rate_limited">请求过多。请稍后再试。</string>
   <string name="provider_token_unavailable">无法测试令牌。请稍后再试。</string>
+
+  <!-- 应用内聊天与生图 -->
+
+  <string name="chat_tab_chat">聊天</string>
+  <string name="chat_tab_image">生图</string>
+  <string name="chat_server_stopped">服务器未运行。请在「模型」页启动模型后再聊天或生图。</string>
+  <string name="chat_server_loading">模型加载中 —— 加载完成后即可聊天与生图。</string>
+  <string name="chat_no_model">未加载模型</string>
+  <string name="chat_empty_hint">发送消息，直接在本机与已加载的模型对话。</string>
+  <string name="chat_input_placeholder">输入消息</string>
+  <string name="chat_send">发送</string>
+  <string name="chat_stop">停止</string>
+  <string name="chat_clear">清空</string>
+  <string name="chat_thinking">思考过程</string>
+  <string name="chat_image_size">尺寸</string>
+  <string name="chat_image_size_auto">自动</string>
+  <string name="chat_image_empty_hint">描述一张图片，在本机直接生成。</string>
+  <string name="chat_image_prompt_placeholder">描述要生成的图片</string>
+  <string name="chat_image_generate">生成</string>
+  <string name="chat_image_generating">正在生成图片 —— 可能需要数分钟…</string>
+  <string name="chat_image_save">保存</string>
+  <string name="chat_image_saved">图片已保存到 Pictures/OlliteRT</string>
+  <string name="chat_image_save_failed">保存图片失败</string>
+  <string name="chat_image_decode_failed">无法解码生成的图片</string>
+  <string name="img_status_title">图片模型</string>
+  <string name="img_refresh">重新扫描模型目录</string>
+  <string name="img_status_scanning">正在扫描模型目录…</string>
+  <string name="img_status_ready">已就绪</string>
+  <string name="img_status_not_installed">未安装</string>
+  <string name="img_status_native_missing">此安装包未包含原生后端</string>
+  <string name="img_status_missing_components">缺少：%1$s</string>
+  <string name="img_status_not_in_build">此安装包未内置 Bonsai 资源</string>
+  <string name="img_status_optional_not_installed">未安装（可选）</string>
+  <string name="img_auto_hint">自动选择：%1$s</string>
+  <string name="img_bonsai_ready">已就绪（%1$s px）</string>
+  <string name="img_folder">目录：%1$s</string>
+  <string name="img_component_diffusion">去噪器 GGUF</string>
+  <string name="img_component_text_encoder">文本编码器 GGUF</string>
+  <string name="img_component_vae">VAE</string>
+  <string name="img_label_backend">后端</string>
+  <string name="img_backend_auto">自动</string>
+  <string name="img_backend_qwen">Qwen-Image 2.1</string>
+  <string name="img_backend_bonsai">Bonsai 4B</string>
+  <string name="img_label_size">尺寸</string>
+  <string name="img_label_steps">步数</string>
+  <string name="img_steps_decrease">减少步数</string>
+  <string name="img_steps_increase">增加步数</string>
+  <string name="img_label_cfg">CFG 强度</string>
+  <string name="img_advanced_show">高级选项（负向提示词、种子）</string>
+  <string name="img_advanced_hide">收起高级选项</string>
+  <string name="img_negative_placeholder">负向提示词（默认一个空格）</string>
+  <string name="img_seed_placeholder">种子（可选，留空随机）</string>
+  <string name="img_slow_hint">手机 CPU 很慢：256×256 首步约 3 分钟（含加载模型），更大尺寸或更多步数耗时按比例成倍增加。</string>
+  <string name="img_backend_unavailable">所选后端尚未就绪，请查看上方模型状态。</string>
+  <string name="img_generating_elapsed">生成中… 已等待 %1$s</string>
+  <string name="img_generating_detail">尺寸 %1$d px · %2$d 步；首次生成会加载模型文件，请保持屏幕常亮</string>
+  <string name="img_results_title">生成结果</string>
+  <string name="img_cancel">取消生成</string>
+  <string name="img_generate">生成图片</string>
+  <string name="img_seed_invalid">种子必须是整数</string>
+  <string name="img_generate_failed">生成图片失败。</string>
+  <string name="img_models_card_title">图片模型</string>
+  <string name="img_models_card_checking">正在检查模型文件…</string>
+  <string name="img_models_card_qwen_ready">Qwen-Image-2.1-Omni 已就绪 · 点击去生图</string>
+  <string name="img_models_card_bonsai_ready">Bonsai 4B 已就绪 · 点击去生图</string>
+  <string name="img_models_card_not_ready">尚未就绪 · 点击查看</string>
 </resources>

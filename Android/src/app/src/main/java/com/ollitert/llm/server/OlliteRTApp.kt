@@ -318,6 +318,8 @@ fun OlliteRTApp(
 
   // Determine which screens show the bottom nav and top bar using type-safe routes
   val isModels = currentDestination?.hasRoute<OlliteRTRoute.Models>() == true
+  val isChat = currentDestination?.hasRoute<OlliteRTRoute.Chat>() == true
+  val isImageGen = currentDestination?.hasRoute<OlliteRTRoute.ImageGen>() == true
   val isStatus = currentDestination?.hasRoute<OlliteRTRoute.Status>() == true
   val isLogs = currentDestination?.hasRoute<OlliteRTRoute.Logs>() == true
   val isGettingStarted = currentDestination?.hasRoute<OlliteRTRoute.GettingStarted>() == true
@@ -325,7 +327,7 @@ fun OlliteRTApp(
   val isHuggingFaceExplore = currentDestination?.hasRoute<OlliteRTRoute.HuggingFaceExplore>() == true ||
     currentDestination?.hasRoute<OlliteRTRoute.ModelScopeExplore>() == true
 
-  val showNav = isModels || isStatus || isLogs
+  val showNav = isModels || isChat || isImageGen || isStatus || isLogs
   val showTopBar = currentDestination != null && !isGettingStarted && !isBenchmark && !isHuggingFaceExplore
 
   // Shared tab navigation lambda

@@ -33,6 +33,12 @@ sealed interface OlliteRTRoute {
   data object Status : OlliteRTRoute
 
   @Serializable
+  data object Chat : OlliteRTRoute
+
+  @Serializable
+  data object ImageGen : OlliteRTRoute
+
+  @Serializable
   data object Logs : OlliteRTRoute
 
   @Serializable

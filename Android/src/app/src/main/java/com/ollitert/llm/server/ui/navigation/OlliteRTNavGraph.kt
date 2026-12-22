@@ -67,6 +67,8 @@ import com.ollitert.llm.server.data.model.ModelDownloadStatus
 import com.ollitert.llm.server.data.model.ModelDownloadStatusType
 import com.ollitert.llm.server.ui.modelmanager.ModelManagerViewModel
 import com.ollitert.llm.server.ui.server.LogsScreen
+import com.ollitert.llm.server.ui.chat.ChatScreen
+import com.ollitert.llm.server.ui.imagegen.ImageScreen
 import com.ollitert.llm.server.ui.server.ServerViewModel
 import com.ollitert.llm.server.ui.modelrepos.RepositoryDetailScreen
 import com.ollitert.llm.server.ui.modelrepos.RepositoryListScreen
@@ -251,6 +253,7 @@ fun OlliteRTNavHost(
         onNavigateToRepositories = { navController.navigate(OlliteRTRoute.Repositories) { launchSingleTop = true } },
         onExploreHuggingFace = { navController.navigate(OlliteRTRoute.HuggingFaceExplore) { launchSingleTop = true } },
         onExploreModelScope = { navController.navigate(OlliteRTRoute.ModelScopeExplore) { launchSingleTop = true } },
+        onOpenImageGeneration = { navController.navigate(OlliteRTRoute.ImageGen) { launchSingleTop = true } },
       )
     }
 
@@ -276,6 +279,16 @@ fun OlliteRTNavHost(
           serverViewModel.reloadServer()
         },
       )
+    }
+
+    // Chat tab
+    composable<OlliteRTRoute.Chat> {
+      ChatScreen()
+    }
+
+    // Image generation tab
+    composable<OlliteRTRoute.ImageGen> {
+      ImageScreen()
     }
 
     // Logs tab

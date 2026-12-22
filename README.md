@@ -37,7 +37,7 @@
 
 本次更新新增的能力：
 
-- **端侧文生图（PoC）** —— 通过 `POST /v1/images/generations` 调用 Bonsai Image 4B，在手机本地生成图片（模型图需手动推送到应用目录，详见 [API 文档](docs/api/API.md)）
+- **端侧文生图（PoC）** —— 应用底部新增「生图」页，并在「模型」页顶部显示图片模型就绪状态卡片，可直接在手机上输入提示词、选择后端/尺寸/步数/CFG 生图并保存到相册；同样可通过 `POST /v1/images/generations` 调用。支持 Bonsai Image 4B（LiteRT `.tflite` 计算图）以及 **Qwen-Image-2.1-Omni GGUF**（stable-diffusion.cpp 原生后端，需 GGUF 去噪器 + Qwen3-VL-8B 文本编码器 GGUF + Qwen-Image-2.1 VAE 推送到应用目录；详见 [API 文档](docs/api/API.md)）
 - **内置国内模型源** —— 新增 ModelScope 国内加速源与 Uncensored 社区源，安装后自动启用；国内源优先，下载走阿里云 CDN
 - **LiteRT-LM 0.19.1** —— 升级运行时，支持 MNN-Pocket-0.3B 等新模型；推测解码改为按引擎配置
 - **简体中文界面** —— 新增 `values-zh-rCN` 完整翻译，跟随系统语言切换
@@ -45,7 +45,7 @@
 ## Features
 - **Multi-model Support** — Browse and download models from Hugging Face or ModelScope, import local `.litertlm` files, or add custom model sources via JSON file or URL. Three built-in sources (ModelScope CN, Official, Uncensored community) are bundled; the CN source is prioritized so downloads use the domestic CDN
 - **Multimodal & Reasoning** — Vision, audio, thinking, streaming support, and tool calling (experimental) for capable models
-- **On-device Image Generation (PoC)** — `POST /v1/images/generations` runs the Bonsai Image 4B pipeline locally via LiteRT CompiledModel (graphs pushed manually to the app's files dir; see [API docs](docs/api/API.md))
+- **On-device Image Generation (PoC)** — a dedicated **Image** tab (plus an image-model status card on the Models tab) shows backend readiness, lets you pick backend / size / steps / CFG / seed, generate on the phone and save results to the gallery; `POST /v1/images/generations` exposes the same pipelines. Runs either the Bonsai Image 4B pipeline (LiteRT `.tflite` graphs) or **Qwen-Image-2.1-Omni GGUF** (native stable-diffusion.cpp backend; denoiser GGUF + Qwen3-VL-8B text encoder GGUF + Qwen-Image-2.1 VAE pushed to the app's files dir; see [API docs](docs/api/API.md))
 - **Simplified Chinese UI** — Full `values-zh-rCN` translations that follow the system locale
 - **Benchmark Built-in** — Test and compare models on your device to find the best fit for your hardware
 - **Activity Logs** — Detailed request/response logs with search, filtering, and JSON highlighting
@@ -118,7 +118,7 @@ See the **[Model Guide](docs/MODELS.md)** for recommendations, capability detail
 | `POST` | `/v1/messages` | Anthropic Messages API (streaming + non-streaming) |
 | `POST` | `/v1/messages/count_tokens` | Anthropic input-token estimator |
 | `POST` | `/v1/audio/transcriptions` | Audio transcription |
-| `POST` | `/v1/images/generations` | On-device text-to-image (PoC, Bonsai Image 4B; graphs pushed manually) |
+| `POST` | `/v1/images/generations` | On-device text-to-image (PoC, Bonsai Image 4B or Qwen-Image-2.1-Omni GGUF; model files pushed manually) |
 | `GET`  | `/v1/models` | List available models |
 | `GET`  | `/v1/models/{id}` | Get detail for a specific model |
 | `GET`  | `/` or `/v1` | Server info (version, status, endpoints) |

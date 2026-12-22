@@ -33,7 +33,7 @@ OlliteRT exposes an OpenAI-compatible HTTP API. The listener address, client IP 
 | `POST` | `/v1/messages` | Anthropic Messages API (streaming + non-streaming) |
 | `POST` | `/v1/messages/count_tokens` | Anthropic input-token estimator |
 | `POST` | `/v1/audio/transcriptions` | Audio transcription |
-| `POST` | `/v1/images/generations` | On-device text-to-image (PoC, Bonsai Image 4B — see [Image Generation](#image-generation-poc--post-v1imagesgenerations)) |
+| `POST` | `/v1/images/generations` | On-device text-to-image (PoC: Bonsai Image 4B LiteRT or Qwen-Image-2.1-Omni GGUF — see [Image Generation](#image-generation-poc--post-v1imagesgenerations)) |
 | `GET`  | `/v1/models` | List available models |
 | `GET`  | `/v1/models/{id}` | Get detail for a specific model |
 | `GET`  | `/` or `/v1` | Server info (version, status, endpoints) |
@@ -449,24 +449,39 @@ curl http://PHONE_IP:8000/v1/audio/transcriptions \
 
 ## Image Generation (PoC) — `POST /v1/images/generations`
 
-Runs the on-device Bonsai Image 4B diffusion pipeline (LiteRT `CompiledModel` on CPU/XNNPACK)
-and returns an OpenAI-compatible response with a base64 PNG. This is a proof of concept with
-deliberate limits:
+Runs an on-device text-to-image diffusion pipeline and returns an OpenAI-compatible
+response with a base64 PNG. Two interchangeable backends are supported:
+
+| Backend | Engine | Model files | Size | Steps (default) |
+|:--------|:-------|:------------|:-----|:----------------|
+| **Bonsai Image 4B** | LiteRT `CompiledModel` CPU/XNNPACK | three `.tflite` graphs | 256×256, 512×512 | 1–8 (4) |
+| **Qwen-Image-2.1-Omni** | stable-diffusion.cpp (JNI, GGUF) | denoiser GGUF + Qwen3-VL-8B encoder GGUF + VAE | square, 256–1024 (multiples of 32; default 1024) | 1–50 (20) |
+
+A `model` hint containing `qwen` selects Qwen-Image and containing `bonsai` selects Bonsai;
+without a hint Bonsai is preferred when its graphs are installed, otherwise Qwen-Image is used.
+This is a proof of concept with deliberate limits:
 
 - `n` must be `1` — one image per request, generated serially.
 - `response_format` must be `b64_json` (the OpenAI default); `url` is rejected.
-- Square sizes only, as declared by `pipeline_meta.json` (`256x256` and `512x512`). When `size`
-  is omitted the server picks `256x256` if its graphs are present, otherwise the smallest ready
-  size.
-- Generation takes tens of seconds to several minutes depending on device and size. The LLM
-  engine is **released** before the run (its weights are cleaned up, then reloaded afterwards) so
-  the diffusion graphs are not competing for RAM; an in-flight inference request makes the
-  endpoint return `503` instead of preempting it. While a run is active, chat requests receive
-  `503` ("Image generation is in progress").
-- The graphs must be on the device already (they are not shipped in the APK). When files are
-  missing the endpoint answers `503` and lists the missing filenames plus the target directory.
+- Square sizes only. Bonsai accepts the sizes declared by `pipeline_meta.json` (`256x256` and
+  `512x512`; default `256x256` when ready, otherwise the smallest ready size). Qwen-Image
+  accepts square sizes from `256x256` to `1024x1024` in multiples of 32 (default `1024x1024`).
+- Generation takes tens of seconds to several minutes depending on backend, device and size.
+  Qwen-Image-2.1 is a ~7B denoiser plus a Qwen3-VL-8B text encoder: on a phone CPU expect
+  **minutes to tens of minutes per 1024×1024 image** and **~6–10 GB of free RAM** (the Q4
+  denoiser alone is ~4.2 GB and the encoder ~5 GB); it is best treated as a slow experimental
+  backend compared to the ~20–70 s Bonsai graphs.
+- The LLM engine is **released** before the run (its weights are cleaned up, then reloaded
+  afterwards) so the diffusion model is not competing for RAM; an in-flight inference request
+  makes the endpoint return `503` instead of preempting it. While a run is active, chat
+  requests receive `503` ("Image generation is in progress").
+- The model files must be on the device already (they are not shipped in the APK). When files
+  are missing the endpoint answers `503` and lists the missing components/filenames plus the
+  target directory.
 
 ### Model files
+
+#### Bonsai Image 4B
 
 Download the three 256×256 graphs (about 4.3 GB) from
 [`litert-community/Bonsai-Image-ternary-4B`](https://huggingface.co/litert-community/Bonsai-Image-ternary-4B)
@@ -487,17 +502,47 @@ non-stable build — the path is created the first time the app runs. For 512×5
 `pipeline_meta.json`, `vocab.json` and `merges.txt` are bundled in the APK (synced from
 `/image_models/bonsai/`).
 
+#### Qwen-Image-2.1-Omni
+
+The GGUF downloaded from
+[`chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized`](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized)
+(`omni_v0.2/qwen-image-2.1-omni-v0.2-Q4_0.gguf`) contains **only the denoiser**. Text-to-image
+also needs the two base components from `Qwen/Qwen-Image-2.1`. Push all three into the app's
+external files dir under `image_models/qwen-image-omni/` — flat or ComfyUI-style sub-folders
+(`diffusion_models/`, `text_encoders/`, `vae/`) are both fine, up to four levels deep:
+
+| Component | Example file | Notes |
+|:----------|:-------------|:------|
+| Denoiser | `qwen-image-2.1-omni-v0.2-Q4_0.gguf` (~4.2 GB) | must carry `general.architecture = qwen_image21` |
+| Text encoder | `Qwen3VL-8B-Instruct-Q4_K_M.gguf` (~5 GB) | Qwen3-VL-8B-Instruct GGUF |
+| VAE | `qwen_image_2.1_vae_bf16.safetensors` | Qwen-Image-2.1 VAE (not the Qwen-Image v1 or Wan VAE) |
+
+```bash
+adb push qwen-image-2.1-omni-v0.2-Q4_0.gguf \
+         Qwen3VL-8B-Instruct-Q4_K_M.gguf \
+         qwen_image_2.1_vae_bf16.safetensors \
+         /sdcard/Android/data/com.ollitert.llm.server/files/image_models/qwen-image-omni/
+```
+
+Components are identified by GGUF metadata (`general.architecture`) first, then by file name,
+so a text-encoder GGUF or vision projector (`mmproj-*.gguf`, optional, editing only) dropped in
+the same folder is not mistaken for the denoiser. The native backend (`libqwen_image.so`) is
+compiled into the APK by Gradle/CMake; the first build downloads the pinned
+stable-diffusion.cpp source.
+
 ### Request Body
 
 | Field | Type | Required | Description |
 |:------|:-----|:--------:|:------------|
-| `prompt` | string | Yes | Text prompt (max 244 tokens; prompts over the limit are rejected instead of truncated) |
-| `size` | string | No | `"256x256"` or `"512x512"` (default: `256x256` when ready) |
+| `prompt` | string | Yes | Text prompt (Bonsai: max 244 tokens, longer prompts are rejected; Qwen-Image: no local limit) |
+| `size` | string | No | Square size, e.g. `"512x512"` (see per-backend ranges above) |
 | `n` | integer | No | Must be `1` if present |
 | `response_format` | string | No | `b64_json` (default); `url` is rejected |
-| `steps` | integer | No | Sampling steps, 1–8 (default `4`; the model is step-distilled) |
+| `steps` | integer | No | Sampling steps: Bonsai 1–8 (default 4); Qwen-Image 1–50 (default 20, the Omni card recommends 35) |
 | `seed` | integer | No | Seed for the deterministic noise stream (default: random) |
-| `model` | string | No | Accepted and ignored |
+| `cfg_scale` | number | No | Qwen-Image only: true-CFG scale, 0–20 (default 5.0). Rejected for Bonsai |
+| `negative_prompt` | string | No | Qwen-Image only: negative prompt (default `" "`, a single space, so true CFG stays active) |
+| `model` | string | No | Backend hint: contains `qwen` or `bonsai`; other values are ignored |
 
 ### Response
 
@@ -520,9 +565,18 @@ curl http://PHONE_IP:8000/v1/images/generations \
   | python3 -c 'import sys,json,base64;open("out.png","wb").write(base64.b64decode(json.load(sys.stdin)["data"][0]["b64_json"]))'
 ```
 
-Errors: `400` for invalid fields / prompt too long; `503` when an inference request is in
-flight, another image is being generated, the graphs are missing (message lists files and the
-directory), or the model is recovering from an OOM; `500` on generation failure.
+Errors: `400` for invalid fields / prompt too long / unsupported size or step count; `503` when
+an inference request is in flight, another image is being generated, the model files are missing
+(message lists components and the directory), the native Qwen backend is absent from the build,
+or the model is recovering from an OOM; `500` on generation failure.
+
+Example with the Qwen-Image backend (expect a long request):
+
+```bash
+curl http://PHONE_IP:8000/v1/images/generations \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen-image","prompt":"a red fox sitting in fresh snow at sunrise","size":"512x512","steps":20,"cfg_scale":5.0,"seed":7}'
+```
 
 ## Models — `GET /v1/models`
 

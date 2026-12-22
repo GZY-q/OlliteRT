@@ -8,6 +8,7 @@
 - [App Icons](#app-icons)
 - [Versioning](#versioning)
 - [Signing Release Builds](#signing-release-builds)
+- [Qwen-Image native backend](#qwen-image-native-backend)
 - [Lint & Tests](#lint--tests)
 - [Model Allowlist](#model-allowlist)
 - [R8 & ProGuard](#r8--proguard)
@@ -22,6 +23,7 @@
 - **Gradle** 9.4.1 (bundled via wrapper)
 - **Git** — required at build time to embed the commit hash in `BuildConfig.GIT_HASH` and for auto-versioning (`APP_VERSION_CODE=auto`)
 - **LiteRT LM SDK** — bundled via Gradle dependency (see [SDK Compatibility](SDK_COMPATIBILITY.md) for version mapping)
+- **Android NDK 27.2.12479018 + CMake 3.22.1** — required for the optional Qwen-Image-2.1-Omni native backend (`libqwen_image.so`, built from stable-diffusion.cpp). Install them via the SDK Manager; see [Qwen-Image native backend](#qwen-image-native-backend).
 - **Minimum SDK** — Android 12 (API 31)
 
 ### `local.properties`
@@ -173,6 +175,26 @@ export KEY_PASSWORD=...
 
 > [!NOTE]
 > If you see `WARNING: Release keystore not configured` during a debug build, this is informational only — debug builds are not affected. You only need the keystore for release variants.
+
+## Qwen-Image native backend
+
+`POST /v1/images/generations` supports Qwen-Image-2.1-Omni GGUF models through
+[stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), compiled per ABI into
+`libqwen_image.so` (arm64-v8a, CPU backend). The JNI bridge lives in
+`Android/src/app/src/main/cpp/`; Gradle builds it through CMake as part of every assemble task.
+
+- The first configure downloads a **pinned** stable-diffusion.cpp tag and its patched ggml fork
+  into the Gradle build directory (cached afterwards; needs network on that first run).
+- **Offline / local checkout:** place the stable-diffusion.cpp source at
+  `Android/src/app/src/main/cpp/sd.cpp/` (with its `ggml/` submodule inside, both gitignored), or
+  pass `-DSD_CPP_SOURCE_DIR=/path/to/stable-diffusion.cpp` and optionally
+  `-DSD_GGML_SOURCE_DIR=/path/to/ggml` through `externalNativeBuild.cmake.arguments`.
+- Unit tests do not build the native library; `libqwen_image.so` is absent only from JVM test
+  runs, where the image endpoint reports the backend as unavailable.
+
+Model files (denoiser GGUF + Qwen3-VL-8B text encoder GGUF + Qwen-Image-2.1 VAE) are pushed to
+`image_models/qwen-image-omni/` in the app's external files dir — see
+[API docs → Image Generation](api/API.md#image-generation-poc--post-v1imagesgenerations).
 
 ## Lint & Tests
 

@@ -817,8 +817,10 @@
 
   <!-- Navigation: Bottom bar tab labels -->
   <string name="nav_tab_models">Models</string>
+  <string name="nav_tab_chat">Chat</string>
   <string name="nav_tab_status">Status</string>
   <string name="nav_tab_logs">Logs</string>
+  <string name="nav_tab_image">Image</string>
 
   <!-- Navigation: Storage/memory bars -->
   <string name="nav_storage_free_of">%1$s free of %2$s</string>
@@ -1300,4 +1302,70 @@
     <string name="provider_token_test_description">Test %1$s</string>
     <string name="provider_token_rate_limited">Too many requests. Try again later.</string>
     <string name="provider_token_unavailable">Could not test the token. Try again later.</string>
+
+  <!-- In-app chat & image generation -->
+
+  <string name="chat_tab_chat">Chat</string>
+  <string name="chat_tab_image">Image</string>
+  <string name="chat_server_stopped">Server is not running. Start a model on the Models tab to chat or generate images.</string>
+  <string name="chat_server_loading">Loading the model — chat and image generation will be available once it is ready.</string>
+  <string name="chat_no_model">No model loaded</string>
+  <string name="chat_empty_hint">Send a message to talk to the loaded model directly on this device.</string>
+  <string name="chat_input_placeholder">Message</string>
+  <string name="chat_send">Send</string>
+  <string name="chat_stop">Stop</string>
+  <string name="chat_clear">Clear</string>
+  <string name="chat_thinking">Thinking</string>
+  <string name="chat_image_size">Size</string>
+  <string name="chat_image_size_auto">Auto</string>
+  <string name="chat_image_empty_hint">Describe an image to generate it on this device.</string>
+  <string name="chat_image_prompt_placeholder">Describe an image</string>
+  <string name="chat_image_generate">Generate</string>
+  <string name="chat_image_generating">Generating image — this can take minutes…</string>
+  <string name="chat_image_save">Save</string>
+  <string name="chat_image_saved">Image saved to Pictures/OlliteRT</string>
+  <string name="chat_image_save_failed">Could not save the image</string>
+  <string name="chat_image_decode_failed">Could not decode the generated image</string>
+  <string name="img_status_title">Image model</string>
+  <string name="img_refresh">Rescan model folders</string>
+  <string name="img_status_scanning">Scanning model folders…</string>
+  <string name="img_status_ready">Ready</string>
+  <string name="img_status_not_installed">Not installed</string>
+  <string name="img_status_native_missing">Native backend missing in this build</string>
+  <string name="img_status_missing_components">Missing: %1$s</string>
+  <string name="img_status_not_in_build">Bonsai assets missing in this build</string>
+  <string name="img_status_optional_not_installed">Not installed (optional)</string>
+  <string name="img_auto_hint">Auto selects: %1$s</string>
+  <string name="img_bonsai_ready">Ready (%1$s px)</string>
+  <string name="img_folder">Folder: %1$s</string>
+  <string name="img_component_diffusion">diffusion GGUF</string>
+  <string name="img_component_text_encoder">text encoder GGUF</string>
+  <string name="img_component_vae">VAE</string>
+  <string name="img_label_backend">Backend</string>
+  <string name="img_backend_auto">Auto</string>
+  <string name="img_backend_qwen">Qwen-Image 2.1</string>
+  <string name="img_backend_bonsai">Bonsai 4B</string>
+  <string name="img_label_size">Size</string>
+  <string name="img_label_steps">Steps</string>
+  <string name="img_steps_decrease">Fewer steps</string>
+  <string name="img_steps_increase">More steps</string>
+  <string name="img_label_cfg">CFG scale</string>
+  <string name="img_advanced_show">Advanced options (negative prompt, seed)</string>
+  <string name="img_advanced_hide">Hide advanced options</string>
+  <string name="img_negative_placeholder">Negative prompt (default: a single space)</string>
+  <string name="img_seed_placeholder">Seed (optional, blank = random)</string>
+  <string name="img_slow_hint">Phone CPU is slow: 256×256 takes about 3 minutes for the first step (model loading included); larger sizes or more steps take proportionally longer.</string>
+  <string name="img_backend_unavailable">The selected backend is not ready — check the model files above.</string>
+  <string name="img_generating_elapsed">Generating… %1$s elapsed</string>
+  <string name="img_generating_detail">Size %1$d px · %2$d steps — the first run loads the model files, keep the screen on</string>
+  <string name="img_results_title">Results</string>
+  <string name="img_cancel">Cancel generation</string>
+  <string name="img_generate">Generate image</string>
+  <string name="img_seed_invalid">Seed must be an integer</string>
+  <string name="img_generate_failed">Image generation failed.</string>
+  <string name="img_models_card_title">Image model</string>
+  <string name="img_models_card_checking">Checking model files…</string>
+  <string name="img_models_card_qwen_ready">Qwen-Image-2.1-Omni ready — tap to generate</string>
+  <string name="img_models_card_bonsai_ready">Bonsai 4B ready — tap to generate</string>
+  <string name="img_models_card_not_ready">Not ready — tap to view</string>
 </resources>

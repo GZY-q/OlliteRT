@@ -54,6 +54,8 @@ val resolvedVersionCode: Int = run {
 android {
   namespace = "com.ollitert.llm.server"
   compileSdk = 36
+  // NDK used to build the stable-diffusion.cpp JNI backend (libqwen_image.so).
+  ndkVersion = "27.2.12479018"
 
   defaultConfig {
     applicationId = "com.ollitert.llm.server"
@@ -174,6 +176,24 @@ android {
   }
   testOptions {
     unitTests.isReturnDefaultValues = true
+  }
+
+  // Qwen-Image-2.1-Omni image backend: stable-diffusion.cpp compiled per ABI into
+  // libqwen_image.so. The sd.cpp source is fetched by CMake (FetchContent, pinned
+  // tag) unless src/main/cpp/sd.cpp/ or -DSD_CPP_SOURCE_DIR is provided.
+  externalNativeBuild {
+    cmake {
+      path = file("src/main/cpp/CMakeLists.txt")
+      version = "3.22.1"
+    }
+  }
+  defaultConfig {
+    externalNativeBuild {
+      cmake {
+        arguments += listOf("-DANDROID_STL=c++_shared")
+        cppFlags += listOf("-O2")
+      }
+    }
   }
 }
 

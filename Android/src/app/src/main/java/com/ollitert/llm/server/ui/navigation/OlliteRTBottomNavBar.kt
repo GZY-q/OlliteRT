@@ -42,7 +42,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Terminal
@@ -87,6 +89,8 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 
 enum class OlliteRTTab(val labelResId: Int, val icon: ImageVector, val route: OlliteRTRoute) {
   Models(R.string.nav_tab_models, Icons.Outlined.ViewInAr, OlliteRTRoute.Models),
+  Chat(R.string.nav_tab_chat, Icons.AutoMirrored.Outlined.Chat, OlliteRTRoute.Chat),
+  ImageGen(R.string.nav_tab_image, Icons.Outlined.Image, OlliteRTRoute.ImageGen),
   Status(R.string.nav_tab_status, Icons.Outlined.Analytics, OlliteRTRoute.Status),
   Logs(R.string.nav_tab_logs, Icons.Outlined.Terminal, OlliteRTRoute.Logs),
 }
@@ -132,6 +136,8 @@ fun OlliteRTBottomNavBar(
       OlliteRTTab.entries.forEach { tab ->
         val selected = when (tab) {
           OlliteRTTab.Models -> currentDestination?.hasRoute<OlliteRTRoute.Models>() == true
+          OlliteRTTab.Chat -> currentDestination?.hasRoute<OlliteRTRoute.Chat>() == true
+          OlliteRTTab.ImageGen -> currentDestination?.hasRoute<OlliteRTRoute.ImageGen>() == true
           OlliteRTTab.Status -> currentDestination?.hasRoute<OlliteRTRoute.Status>() == true
           OlliteRTTab.Logs -> currentDestination?.hasRoute<OlliteRTRoute.Logs>() == true
         }

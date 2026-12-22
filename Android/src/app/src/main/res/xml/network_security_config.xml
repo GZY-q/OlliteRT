@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The in-app chat and image generation screens call the app's own HTTP server over
+  loopback (127.0.0.1) or the configured LAN bind address. Android blocks cleartext
+  HTTP for targetSdk >= 28 by default, which broke those local calls in release builds.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -52,6 +52,14 @@
 # Keep the LiteRT runtime classes (JNI bridge: CompiledModel, TensorBuffer, Options)
 -keep class com.google.ai.edge.litert.** { *; }
 
+# --- Qwen-Image native backend (stable-diffusion.cpp JNI) ---
+# The native progress callback looks up onProgress(String, int, int) by name via JNI.
+-keep class com.ollitert.llm.server.imagegen.QwenImageNative { *; }
+-keep interface com.ollitert.llm.server.imagegen.QwenImageNative$ProgressListener { *; }
+-keepclasseswithmembers class * implements com.ollitert.llm.server.imagegen.QwenImageNative$ProgressListener {
+    public void onProgress(java.lang.String, int, int);
+}
+
 # --- Compose ---
 # Compose compiler handles most optimizations; keep runtime stability annotations
 -dontwarn androidx.compose.**
